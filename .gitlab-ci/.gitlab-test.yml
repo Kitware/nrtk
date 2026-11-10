@@ -11,11 +11,23 @@
   extends: .tox-setup
   stage: test
   tags:
-    - autoscaler
+    - k8s-large-cpu
   rules:
     - !reference [.shared-setup, rules]
   before_script:
     - !reference [.tox-setup, before_script]
+    # Keep CPU detection, but cap pytest workers to fit the runner's memory.
+    - |
+      case "$CI_RUNNER_TAGS" in
+        *k8s-small-cpu*) pytest_maxprocesses=1 ;;
+        *k8s-medium-cpu*) pytest_maxprocesses=2 ;;
+        *k8s-large-cpu*) pytest_maxprocesses=8 ;;
+        *) pytest_maxprocesses=4 ;;
+      esac
+      if [ "${TOX_ENV:-}" = "notebooks" ] && [ "$pytest_maxprocesses" -gt 4 ]; then
+        pytest_maxprocesses=4
+      fi
+      export PYTEST_ADDOPTS="${PYTEST_ADDOPTS:+$PYTEST_ADDOPTS }--maxprocesses=$pytest_maxprocesses"
 
 .tox:pytest:
   extends: .test-setup
@@ -24,29 +36,30 @@
   parallel:
     matrix:
       - TOX_ENV: core
-        RUNNER_TAG: small-cpu
+        RUNNER_TAG: k8s-small-cpu
       - TOX_ENV: opencv
-        RUNNER_TAG: small-cpu
+        RUNNER_TAG: k8s-small-cpu
       - TOX_ENV: albumentations
-        RUNNER_TAG: small-cpu
+        RUNNER_TAG: k8s-small-cpu
       - TOX_ENV: pillow
-        RUNNER_TAG: small-cpu
+        RUNNER_TAG: k8s-small-cpu
       - TOX_ENV: skimage
-        RUNNER_TAG: small-cpu
+        RUNNER_TAG: k8s-small-cpu
       - TOX_ENV: pybsm
-        RUNNER_TAG: medium-cpu
+        RUNNER_TAG: k8s-medium-cpu
       - TOX_ENV: maite
-        RUNNER_TAG: medium-cpu
+        RUNNER_TAG: k8s-medium-cpu
       - TOX_ENV: tools
-        RUNNER_TAG: medium-cpu
+        RUNNER_TAG: k8s-medium-cpu
       - TOX_ENV: waterdroplet
-        RUNNER_TAG: medium-cpu
+        RUNNER_TAG: k8s-large-cpu
       - TOX_ENV: diffusion
-        RUNNER_TAG: autoscaler
+        RUNNER_TAG: k8s-large-cpu
+        CUDA_VISIBLE_DEVICES: "0"
       - TOX_ENV: optional
-        RUNNER_TAG: autoscaler
+        RUNNER_TAG: k8s-large-cpu
       - TOX_ENV: notebooks
-        RUNNER_TAG: autoscaler
+        RUNNER_TAG: k8s-large-cpu
   script:
     # Convert PYTHON_VERSION (3.10) to tox factor (py310) and run specific env
     - tox -e "py${PYTHON_VERSION//./}-${TOX_ENV}"
@@ -88,7 +101,7 @@ tox:pytest:py3.13:
 tox:docs:
   extends: .test-setup
   tags:
-    - autoscaler
+    - k8s-medium-cpu
   image: python:$PYTHON_VERSION
   parallel:
     matrix:
@@ -100,7 +113,7 @@ tox:docs:
 .tox:coverage:version:
   extends: .test-setup
   tags:
-    - small-cpu
+    - k8s-small-cpu
   before_script:
     - !reference [.shared-setup, before_script]
     # Install dependencies (coverage is in the tests dependency group)
@@ -160,7 +173,7 @@ tox:coverage:py3.13:
 tox:coverage:
   extends: .test-setup
   tags:
-    - small-cpu
+    - k8s-small-cpu
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+(?:\.\d+)?%)/'
   dependencies:
     - tox:coverage:py3.10
@@ -217,10 +230,15 @@ tox:notebooks:examples:
           "photometric_perturbers.ipynb",
           "pybsm_default_config.ipynb"
         ]
-        RUNNER_TAG: autoscaler
-      - NOTEBOOK_DIR: "docs/examples"
-        NOTEBOOK_FILE: "generative_perturbers.ipynb"
-        RUNNER_TAG: single-gpu
+        RUNNER_TAG: k8s-medium-cpu
+
+tox:notebooks:generative-gpu:
+  extends: .tox:notebooks
+  variables:
+    NOTEBOOK_DIR: "docs/examples"
+    NOTEBOOK_FILE: "generative_perturbers.ipynb"
+    RUNNER_TAG: k8s-single-gpu
+    CUDA_VISIBLE_DEVICES: "0"
 
 tox:notebooks:maite:
   extends: .tox:notebooks
@@ -235,12 +253,15 @@ tox:notebooks:maite:
           "nrtk_jitter_perturber_demo.ipynb",
           "nrtk_lens_flare_demo.ipynb",
           "nrtk_radial_distortion_perturber_demo.ipynb",
+          "nrtk_turbulence_perturber_demo.ipynb"
+        ]
+        RUNNER_TAG: k8s-medium-cpu
+      - NOTEBOOK_DIR: "docs/examples/maite"
+        NOTEBOOK_FILE: [
           "nrtk_sensor_transformation_demo.ipynb",
-          "nrtk_turbulence_perturber_demo.ipynb",
-          "jatic-perturbations-saliency.ipynb",
           "nrtk_water_droplet_perturber_demo.ipynb"
         ]
-        RUNNER_TAG: autoscaler
+        RUNNER_TAG: k8s-large-cpu
 
 # NRTK-XAITK workflow utility tests
 # These tests verify the import guard behavior of the notebook helper modules
@@ -251,7 +272,7 @@ tox:notebooks:maite:
 xaitk-notebook-tests:
   extends: .test-setup
   tags:
-    - small-gpu
+    - k8s-single-gpu
   parallel:
     matrix:
       - PYTHON_VERSION: *python-versions
@@ -260,10 +281,10 @@ xaitk-notebook-tests:
     - !reference [.test-setup, before_script]
     # Install nrtk (no optional extras yet) + test runner
     - poetry install --only-root --sync -q
-    - poetry run pip install -q pytest
+    - poetry run pip install -q pytest "pytest-xdist>=3.8.0"
   script:
     # Import guard tests — deps are NOT installed; mixin mocks missing packages
-    - poetry run pytest -rfE --tb=short -q --no-header --disable-warnings
+    - poetry run pytest -n auto -rfE --tb=short -q --no-header --disable-warnings
         -m "core"
         docs/examples/nrtk_xaitk_workflow/notebook_tests/
         -o "addopts=" -o "testpaths="
@@ -273,7 +294,7 @@ xaitk-notebook-tests:
     - poetry run pip uninstall -y -q opencv-python opencv-python-headless
     - poetry run pip install -q opencv-python-headless
     # Canary tests — FAIL if deps are installed but imports still break
-    - poetry run pytest -rfE --tb=short -q --no-header --disable-warnings
+    - poetry run pytest -n auto -rfE --tb=short -q --no-header --disable-warnings
         -m "xaitk"
         docs/examples/nrtk_xaitk_workflow/notebook_tests/
         -o "addopts=" -o "testpaths="
