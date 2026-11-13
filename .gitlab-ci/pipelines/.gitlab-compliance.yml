@@ -13,22 +13,25 @@ stages:
   - unit-test
   - tr-compliance
   - dsor-compliance
+  - ir-compliance
   - advana-compliance
   - validate
   - summary
 
 include:
-  - component: gitlab.jatic.net/jatic/bah/components/sr-compliance@1.0.1
+  - component: gitlab.jatic.net/jatic/bah/components/sr-compliance@1.2.0
     inputs:
       stage: sr-compliance
       package_name: nrtk
       poetry_image: harbor.jatic.net:443/platform-team/base-images/python-base-image:3.11
       conda_image: continuumio/miniconda3
       tools_used: [pyproject, poetry, tox, ruff]
+      generate_environment_yml: true
+      pyproject_format: pep621
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/tr-compliance@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/tr-compliance@1.2.0
     inputs:
       stage: tr-compliance
       package_name: nrtk
@@ -40,7 +43,7 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/dsor-compliance@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/dsor-compliance@1.2.0
     inputs:
       stage: dsor-compliance
       sast_excluded_paths: tests, README.md
@@ -49,23 +52,23 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/advana-compliance@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/advana-compliance@1.2.0
     inputs:
       stage: advana-compliance
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/validate-pipeline@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/validate-pipeline@1.2.0
     inputs:
       stage: validate
       full_execution_on_commit: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/pipeline-report@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/pipeline-report@1.2.0
     inputs:
       stage: summary
       full_execution_on_commit: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.2.0
     inputs:
       stage: unit-test
       prep_job: prep-job
@@ -80,7 +83,7 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.2.0
     inputs:
       stage: unit-test
       prep_job: prep-job
@@ -95,7 +98,7 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.0.1
+  - component: gitlab.jatic.net/jatic/devsecops/components/unit-test@1.2.0
     inputs:
       stage: unit-test
       prep_job: prep-job
@@ -110,7 +113,14 @@ include:
       full_execution_on_commit: true
       allow_failure: true
 
-# DSO explicitly tags these jobs with CPU, overriding the default.
+  - component: gitlab.jatic.net/jatic/devsecops/components/ir-compliance@1.2.0
+    inputs:
+      stage: ir-compliance
+      maite_interop_scope: provider
+      full_execution_on_commit: true
+      allow_failure: true
+
+# DSO 1.2.0 explicitly tags these jobs with CPU, overriding the default.
 # Its component inputs do not support the Kubernetes runner tags.
 find📍-pyright🐍✅-config🔧:
   tags:
