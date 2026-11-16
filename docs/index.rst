@@ -93,7 +93,7 @@ Acknowledgment
 .. admonition:: JATIC Maturity I
    :class: note
 
-   Release v1.0.5 has been assessed against and meets the requirements associated with JATIC Maturity
+   Release v1.0.6 has been assessed against and meets the requirements associated with JATIC Maturity
    Level I under JATIC program standards v1.0.
 
 This material is based upon work supported by the Chief Digital and Artificial Intelligence Office under Contract No.
