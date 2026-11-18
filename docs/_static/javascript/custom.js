@@ -8,8 +8,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // -------------------------------
         // Hide columns
         // -------------------------------
-        table.column(3).visible(false); // Severity
-        table.column(4).visible(false); // Type
+        table.column(3).visible(false); // Type
 
         // -------------------------------
         // Create custom wrapper for filters
@@ -32,64 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         // -------------------------------
-        // Severity buttons
-        // -------------------------------
-        if (!document.getElementById('severity-label')) {
-          const severityWrapper = document.createElement('div');
-          severityWrapper.style.display = 'flex';
-          severityWrapper.style.alignItems = 'center';
-          severityWrapper.style.gap = '5px';
-
-          const severityLabel = document.createElement('span');
-          severityLabel.id = 'severity-label';
-          severityLabel.textContent = 'Severity:';
-          severityWrapper.appendChild(severityLabel);
-
-          let activeFilter = null;
-
-          new $.fn.dataTable.Buttons(table, {
-            buttons: [
-              {
-                text: 'High',
-                className: 'severity-btn high custom-btn',
-                action: function (e, dt, node) {
-                  if (activeFilter === 'high') {
-                    dt.column(3).search('').draw();
-                    activeFilter = null;
-                    $(node).removeClass('active');
-                  } else {
-                    dt.column(3).search('^high$', true, false).draw();
-                    activeFilter = 'high';
-                    $('.severity-btn').removeClass('active');
-                    $(node).addClass('active');
-                  }
-                }
-              },
-              {
-                text: 'Low',
-                className: 'severity-btn low custom-btn',
-                action: function (e, dt, node) {
-                  if (activeFilter === 'low') {
-                    dt.column(3).search('').draw();
-                    activeFilter = null;
-                    $(node).removeClass('active');
-                  } else {
-                    dt.column(3).search('^low$', true, false).draw();
-                    activeFilter = 'low';
-                    $('.severity-btn').removeClass('active');
-                    $(node).addClass('active');
-                  }
-                }
-              }
-            ]
-          });
-
-          table.buttons().container().appendTo(severityWrapper);
-          customWrapper.appendChild(severityWrapper);
-        }
-
-        // -------------------------------
-        // Dropdown for Type column (5th column)
+        // Dropdown for Type column (4th column)
         // -------------------------------
         if (!document.getElementById('type-label')) {
           const dropdownWrapper = document.createElement('div');
@@ -107,7 +49,7 @@ document.addEventListener("DOMContentLoaded", function () {
           dropdown.style.marginLeft = '5px';
           dropdown.innerHTML = '<option value="">All</option>';
 
-          table.column(4).data().map(d => {
+          table.column(3).data().map(d => {
             const div = document.createElement('div');
             div.innerHTML = d;
             return div.textContent.trim();
@@ -117,8 +59,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
           dropdown.addEventListener('change', function () {
             const val = this.value;
-            if (val) table.column(4).search('^' + val + '$', true, false).draw();
-            else table.column(4).search('').draw();
+            if (val) table.column(3).search('^' + val + '$', true, false).draw();
+            else table.column(3).search('').draw();
           });
 
           dropdownWrapper.appendChild(dropdown);
@@ -153,18 +95,14 @@ document.addEventListener("DOMContentLoaded", function () {
               table.search('').draw();
             }
 
-            // 2. Reset severity
-            table.column(3).search('').draw();
-            $('.severity-btn').removeClass('active');
-
-            // 3. Reset dropdown
+            // 2. Reset dropdown
             const dropdown = document.getElementById('column6-filter');
             if (dropdown) {
               dropdown.value = '';
-              table.column(4).search('').draw();
+              table.column(3).search('').draw();
             }
 
-            // 4. Hide link again
+            // 3. Hide link again
             resetLink.style.display = 'none';
           });
 
@@ -176,11 +114,10 @@ document.addEventListener("DOMContentLoaded", function () {
           // -------------------------------
           function updateResetVisibility() {
             const searchActive = table.search().length > 0;
-            const severityActive = $('.severity-btn.active').length > 0;
             const dropdown = document.getElementById('column6-filter');
             const typeActive = dropdown && dropdown.value !== '';
 
-            if (searchActive || severityActive || typeActive) {
+            if (searchActive || typeActive) {
               resetLink.style.display = 'inline';
             } else {
               resetLink.style.display = 'none';
@@ -192,7 +129,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
           // Also trigger on manual filter changes
           $('#column6-filter').on('change', updateResetVisibility);
-          $(document).on('click', '.severity-btn', updateResetVisibility);
           $(document).on('input', '#custom-filters-wrapper input[type="search"]', updateResetVisibility);
         }
 

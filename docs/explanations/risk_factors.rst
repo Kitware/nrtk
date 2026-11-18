@@ -46,16 +46,19 @@ Interactive Risk Matrix
        :class: sphinx-datatable
        :name: subset-example
 
-       "Operational Risk","NRTK Perturbation(s)","Key Parameters","Severity","dropdown"
-       ":ref:`Extreme Illumination <extreme-illumination>`","Brightness","factor","low","Photometric"
-       ":ref:`High Frequency Vibration <high-frequency-vibration>`","Jitter","s_x, s_y (jitter amplitudes)","high","Optical"
-       ":ref:`Lens Water Droplet <lens-water-droplet>`","WaterDroplet","size_range, num_drops","high","Environment"
-       ":ref:`Mist, Fog, or Snow <mist-fog-snow>`","Haze","factor, depth_map","high","Environment"
-       ":ref:`Noise <noise-and-resolution>`","Scikit-image","seed, amount","low","Optical"
-       ":ref:`Radial Distortion <radial-distortion>`","RadialDistortion","k (distortion coefficients)","low","Optical"
-       ":ref:`Resolution/Optics <noise-and-resolution>`","pyBSM","f, D, p (in sensor)","low","Optical"
-       ":ref:`Target out of Focus <target-out-of-focus>`","Defocus","w_x, w_y (strength)","low","Optical"
-       ":ref:`Turbulence <turbulence>`","TurbulenceAperture","altitude, D, int_time","high","Optical"
+       "Operational Risk","NRTK Perturbation(s)","Key Parameters","Type"
+       ":ref:`Burned-in Metadata <burned-in-metadata>`","MISBST1909BurnInPerturber (FMV)","text_size, line_thickness, regenerate_metadata","Data Integrity"
+       ":ref:`Compressed Video Packet Loss <compressed-video-packet-loss>`","CodecMacroblockPerturber (FMV)","codec, gop_size, packet_loss_preserve_keyframes, packet_loss_mode, packet_loss_model, packet_loss_rate, packet_loss_burst_length","Data Integrity"
+       ":ref:`Extreme Illumination <extreme-illumination>`","Brightness","factor","Photometric"
+       ":ref:`High Frequency Vibration <high-frequency-vibration>`","Jitter (image), JitterVideoPerturber (FMV)","s_x, s_y (image); residual_rms, severity, integration_time (FMV)","Optical"
+       ":ref:`Lens Water Droplet <lens-water-droplet>`","WaterDroplet","size_range, num_drops","Environment"
+       ":ref:`Mist, Fog, or Snow <mist-fog-snow>`","Haze","factor, depth_map","Environment"
+       ":ref:`Noise <noise-and-resolution>`","Scikit-image","seed, amount","Optical"
+       ":ref:`Radial Distortion <radial-distortion>`","RadialDistortion","k (distortion coefficients)","Optical"
+       ":ref:`Resolution/Optics <noise-and-resolution>`","pyBSM","f, D, p (in sensor)","Optical"
+       ":ref:`Target out of Focus <target-out-of-focus>`","Defocus","w_x, w_y (strength)","Optical"
+       ":ref:`Turbulence <turbulence>`","TurbulenceAperture (image), TurbulenceVideoPerturber (FMV)","altitude, D, int_time (image); path_avg_cn2, slant_range, wind_speed (FMV)","Optical"
+       ":ref:`Video Codec Artifacts <video-codec-artifacts>`","CodecMacroblockPerturber (FMV)","codec, quantizer, crf, qp, bit_rate, gop_size","Data Integrity"
 
 
 ----
@@ -292,9 +295,15 @@ Optical Risk Factors
   +-------------------------+----------------------------------------------------------------------------------------------------+
   | **Affected Domains**    | Ground, Sea                                                                                        |
   +-------------------------+----------------------------------------------------------------------------------------------------+
-  | **NRTK Perturbation**   | :class:`~nrtk.impls.perturb_image.optical.otf.JitterPerturber`                                     |
+  | **NRTK Perturbation**   | Imagery: :class:`~nrtk.impls.perturb_image.optical.otf.JitterPerturber`                            |
+  |                         |                                                                                                    |
+  |                         | FMV: :class:`~nrtk.impls.perturb_video.optical.JitterVideoPerturber`                               |
   +-------------------------+----------------------------------------------------------------------------------------------------+
   | **Learn More**          | :doc:`operational_risk_modules/high_frequency_vibration`                                           |
+  |                         |                                                                                                    |
+  |                         | :doc:`Motion jitter T&E (imagery) </examples/maite/motion_jitter>`                                 |
+  |                         |                                                                                                    |
+  |                         | :class:`FMV jitter API <nrtk.impls.perturb_video.optical.JitterVideoPerturber>`                    |
   +-------------------------+----------------------------------------------------------------------------------------------------+
 
   .. figure:: /images/risks/jitter.png
@@ -359,9 +368,15 @@ Optical Risk Factors
   +-------------------------+----------------------------------------------------------------------------------------------------------------------+
   | **Affected Domains**    | Ground, Sea, UAV                                                                                                     |
   +-------------------------+----------------------------------------------------------------------------------------------------------------------+
-  | **NRTK Perturbation**   | :class:`~nrtk.impls.perturb_image.optical.otf.TurbulenceAperturePerturber`                                           |
+  | **NRTK Perturbation**   | Imagery: :class:`~nrtk.impls.perturb_image.optical.otf.TurbulenceAperturePerturber`                                  |
+  |                         |                                                                                                                      |
+  |                         | FMV: :class:`~nrtk.impls.perturb_video.optical.TurbulenceVideoPerturber`                                             |
   +-------------------------+----------------------------------------------------------------------------------------------------------------------+
   | **Learn More**          | :doc:`operational_risk_modules/atmospheric_turbulence`                                                               |
+  |                         |                                                                                                                      |
+  |                         | :doc:`Atmospheric turbulence T&E (imagery) </examples/maite/atmospheric_turbulence>`                                 |
+  |                         |                                                                                                                      |
+  |                         | :doc:`FMV turbulence T&E </examples/maite/turbulence_video>`                                                         |
   +-------------------------+----------------------------------------------------------------------------------------------------------------------+
 
   .. figure:: /images/risks/turbulence.gif
@@ -426,6 +441,12 @@ Data Integrity Risk Factors
   +-------------------------+--------------------------------------------------------------------------------------------------+
   | **Affected Domains**    | All                                                                                              |
   +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **NRTK Perturbation**   | :class:`~nrtk.impls.perturb_video.burn_in.MISBST1909BurnInPerturber`                             |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Learn More**          | :doc:`FMV burn-in T&E </examples/maite/misb_st1909_burn_in>`                                     |
+  |                         |                                                                                                  |
+  |                         | :doc:`FMV burn-in how-to </examples/misb_st1909_burn_in_perturber>`                              |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
 
   .. figure:: /images/risks/metadata-burn.png
     :width: 500px
@@ -445,11 +466,39 @@ Data Integrity Risk Factors
   +-------------------------+--------------------------------------------------------------------------------------------------+
   | **Affected Domains**    | Ground, Sea, UAV                                                                                 |
   +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **NRTK Perturbation**   | :class:`~nrtk.impls.perturb_video.CodecMacroblockPerturber`                                      |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Learn More**          | :doc:`Codec macroblock how-to </examples/codec_macroblock_perturber>`                            |
+  |                         |                                                                                                  |
+  |                         | :doc:`Transport packet-loss T&E </examples/maite/transport_packet_loss>`                         |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
 
   .. figure:: /images/risks/video-artifacts.gif
     :width: 500px
 
     mevadata.org
+
+  .. _compressed-video-packet-loss:
+
+  .. rubric:: Compressed Video Packet Loss
+
+  Loss of compressed video packets can corrupt decoded imagery or cause missing frames.
+
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Impact**              | Corrupted or missing visual evidence and disrupted temporal context.                             |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Root Cause**          | Inter-frame                                                                                      |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Affected Domains**    | Ground, Sea, UAV                                                                                 |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **NRTK Perturbation**   | :class:`~nrtk.impls.perturb_video.CodecMacroblockPerturber`                                      |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+  | **Learn More**          | :doc:`Transport packet-loss T&E guide </examples/maite/transport_packet_loss>`                   |
+  |                         |                                                                                                  |
+  |                         | :doc:`Codec macroblock how-to </examples/codec_macroblock_perturber>`                            |
+  +-------------------------+--------------------------------------------------------------------------------------------------+
+
+  No sample available.
 
   .. _video-feed-failures:
 
