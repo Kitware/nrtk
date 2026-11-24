@@ -101,10 +101,3 @@ Interoperability
 
 .. autoclass:: nrtk.interop.MAITEMultiobjectTrackingAugmentation
    :members:
-
-.. toctree::
-   :hidden:
-
-   /examples/maite/framewise_video
-   /examples/maite/misb_st1909_burn_in
-   /examples/maite/turbulence_video
