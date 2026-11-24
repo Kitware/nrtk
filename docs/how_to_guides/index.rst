@@ -65,6 +65,32 @@ revisiting background concepts.
 
          Open Guide →
 
+   .. grid-item-card:: :material-regular:`subtitles` Video Burn-In Overlays
+      :class-card: sd-border-1
+
+      Add text and graphical overlays to video frames using the MISB ST1909 burn-in perturber.
+
+      +++
+
+      .. button-ref:: /examples/misb_st1909_burn_in_perturber
+         :color: primary
+         :outline:
+
+         Open Guide →
+
+   .. grid-item-card:: :material-regular:`videocam` Video Codec Artifacts
+      :class-card: sd-border-1
+
+      Introduce compression artifacts and packet loss into video.
+
+      +++
+
+      .. button-ref:: /examples/codec_macroblock_perturber
+         :color: primary
+         :outline:
+
+         Open Guide →
+
 .. seealso::
    Use the :doc:`Operational Risk Guide </explanations/risk_factors>` to select a perturbation for your scenario.
    Follow the :doc:`Tutorials </tutorials/index>` for complete evaluation workflows, and consult the
@@ -77,3 +103,5 @@ revisiting background concepts.
    /examples/albumentations_perturber
    /examples/optical_perturbers
    /examples/generative_perturbers
+   /examples/misb_st1909_burn_in_perturber
+   /examples/codec_macroblock_perturber
