@@ -5,6 +5,9 @@ Glossary
 .. glossary::
    :sorted:
 
+   Association accuracy (AssA)
+     HOTA's component measuring consistency of object identities.
+
    augmentation
      See :term:`perturbation`.
 
@@ -12,9 +15,19 @@ Glossary
      Common Objects in Context (COCO) — A large-scale dataset that is a widely used benchmark for object detection and
      segmentation. The COCO format is also used in the :ref:`Interoperability` module.
 
+   Detection accuracy (DetA)
+     HOTA's component measuring detection quality, accounting for correct detections, missed objects, and false
+     detections.
+
    environment perturber
      Environment perturbers simulate atmospheric and weather-related effects that occur in real-world imaging
      conditions.
+
+   framewise perturber
+     An FMV perturber that applies an image perturber to each video frame independently.
+
+   full-motion video (FMV)
+     Imagery comprised of temporally sequential frames.
 
    generative perturber
      Generative perturbers use AI models to transform images through learned representations.
@@ -22,6 +35,9 @@ Glossary
    geometric perturber
      Geometric perturbers alter the spatial positioning and orientation of images through transformations such as
      rotation, scaling, cropping, and translation.
+
+   Higher Order Tracking Accuracy (HOTA)
+     An evaluation metric for MOT that balances detection, association, and localization accuracy into a single score.
 
    item response curve
      A graphical representation of how mean image scores change based on perturber values.
@@ -31,6 +47,13 @@ Glossary
      using standardized metrics and workflows. View
      `MAITE documentation <https://mit-ll-ai-technology.github.io/maite/>`_ or
      :ref:`NRTK integration <Interoperability>`.
+
+   MISB ST 1909
+     A technical standard for rendering Key-Length-Value telemetry metadata directly onto FMV.
+
+   multi-object tracking (MOT)
+     The process of simultaneously locating and following several targets over time while keeping each target's
+     identity consistent.
 
    natural robustness
      A model's ability to maintain performance despite variations or changes in the environment or inputs that are
