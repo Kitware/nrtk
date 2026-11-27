@@ -79,7 +79,9 @@ def _selected_by(*, expression: str, marks: set[str]) -> bool:
 def _tox_expressions() -> list[str]:
     """Every ``-m`` expression a tox command selects, skipping comment lines."""
     lines = (
-        line for line in (PYPROJECT.parent / "tox.ini").read_text().splitlines() if not line.lstrip().startswith("#")
+        line
+        for line in (PYPROJECT.parent / "tox.ini").read_text().splitlines()
+        if not line.lstrip().startswith(("#", ";"))
     )
     return [match.group(2) for line in lines if (match := re.search(r"""-m\s+(['"])(.+?)\1""", line))]
 
