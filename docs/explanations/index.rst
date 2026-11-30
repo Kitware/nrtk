@@ -25,8 +25,8 @@ structure connects to real-world operational risk.
       :class-card: sd-border-2
 
       **The application.** How operational risk is modeled: real-world conditions
-      (e.g. extreme illumination, vibration, weather) map to perturbations,
-      parameter ranges, and severity levels within a structured risk matrix.
+      (e.g. extreme illumination, vibration, weather) map to perturbations
+      and key parameters within a structured risk matrix.
 
    .. grid-item-card:: :material-regular:`movie` 3. Image Perturbations on FMV
       :link: /explanations/framewise_perturber
