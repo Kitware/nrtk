@@ -107,7 +107,7 @@ class FakeVideoPerturber(PerturbVideo):
         self,
         *,
         frames: Iterator[VideoFrame],
-        **additional_params: Any,
+        **kwargs: Any,
     ) -> Generator[VideoFrame, None, None]:  # pragma: no cover
         for frame in frames:
             yield deepcopy(frame)

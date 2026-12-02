@@ -65,7 +65,7 @@ def perturber_assertions(  # noqa: C901
     perturb: Callable[..., Generator[VideoFrame, None, None]],
     frames: Iterator[VideoFrame],
     expecteds: Iterator[VideoFrame] | None = None,
-    **additional_params: Any,
+    **kwargs: Any,
 ) -> Generator[VideoFrame, None, None]:
     """Test some blanket assertions for perturbers.
 
@@ -79,11 +79,11 @@ def perturber_assertions(  # noqa: C901
         perturb: Interface with which to generate the perturbation.
         frames: Input video frames iterator.
         expecteds: Optional expected output frames iterator for comparison.
-        additional_params: Perturber implementation-specific input param-value pairs.
+        kwargs: Perturber implementation-specific input param-value pairs.
     """
     frames_wrapper = FrameRecorder(frames)
 
-    for perturbed_frame in perturb(frames=frames_wrapper, **additional_params):
+    for perturbed_frame in perturb(frames=frames_wrapper, **kwargs):
         if expecteds is not None:
             # Ensure all outputs match expected values
             try:

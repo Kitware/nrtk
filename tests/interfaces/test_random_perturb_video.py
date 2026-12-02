@@ -30,7 +30,7 @@ class _ConcreteRandomPerturbVideo(RandomPerturbVideo):
         self,
         *,
         frames: Iterator[VideoFrame],
-        **additional_params: Any,
+        **kwargs: Any,
     ) -> Generator[VideoFrame, None, None]:
         yield from frames
 

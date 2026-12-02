@@ -519,14 +519,14 @@ class JitterVideoPerturber(NumpyRandomPerturbVideo):
         self,
         *,
         frames: Iterator[VideoFrame],
-        **additional_params: Any,
+        **kwargs: Any,
     ) -> Generator[VideoFrame, None, None]:
         """Yield jittered frames; re-seeds per call so a set seed reproduces output exactly.
 
         Args:
             frames: Iterator of VideoFrame (pass ``iter(list)``); ``timestamp`` = exposure
                 start, must be strictly increasing and within ``[0, max_duration_s]``.
-            additional_params: Unused (interface compatibility).
+            kwargs: Unused (interface compatibility).
 
         Yields:
             Perturbed VideoFrame objects; each carries an ``additional_params["jitter"]``
