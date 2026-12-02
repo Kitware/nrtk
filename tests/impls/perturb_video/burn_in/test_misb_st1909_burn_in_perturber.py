@@ -152,14 +152,6 @@ class TestMISBST1909BurnInPerturber(
             assert i.seed == inst.seed
 
     @pytest.mark.parametrize("channels", [3, 0])
-    def test_standard_assertions(self, channels: int) -> None:
-        """Run the shared video perturber assertions for color and grayscale input."""
-        inst = self.make_perturber()
-        frames = self.make_frames(n=3, channels=channels, metadata=FIXED_METADATA)
-        for _ in perturber_assertions(perturb=inst, frames=iter(frames)):
-            pass
-
-    @pytest.mark.parametrize("channels", [3, 0])
     def test_output_is_rgb_uint8(self, channels: int) -> None:
         """Grayscale and color input alike are returned as three-channel uint8."""
         inst = self.make_perturber()
@@ -184,31 +176,19 @@ class TestMISBST1909BurnInPerturber(
 
         assert result.image.any(), "expected burn-ins to be drawn over the blank frame"
 
-    def test_empty_frames(self) -> None:
-        """Empty frame iterable yields no output and does not error."""
-        assert list(self.make_perturber().perturb(frames=iter([]))) == []
-
-    def test_call_matches_perturb(self) -> None:
-        """Verify inst() produces same results as inst.perturb()."""
-        results_perturb = list(self.make_perturber().perturb(frames=iter(self.make_frames(n=2))))
-        results_call = list(self.make_perturber()(frames=iter(self.make_frames(n=2))))
-
-        assert len(results_perturb) == len(results_call)
-        for r1, r2 in zip(results_perturb, results_call, strict=True):
-            assert np.array_equal(r1.image, r2.image)
-            assert r1.timestamp == r2.timestamp
-
-    def test_boxes_and_params_passed_through(self) -> None:
-        """A burn-in occludes pixels but never moves content, so annotations pass through."""
+    @pytest.mark.parametrize("channels", [0, 3])
+    def test_boxes_and_params_passed_through(self, channels: int) -> None:
+        """Preserve supplied metadata and independent output data for grayscale and color input."""
         box = AxisAlignedBoundingBox(min_vertex=(5, 5), max_vertex=(15, 15))
+        shape = (SMALL_HEIGHT, SMALL_WIDTH, channels) if channels else (SMALL_HEIGHT, SMALL_WIDTH)
         frame = VideoFrame(
-            image=np.zeros((SMALL_HEIGHT, SMALL_WIDTH, 3), dtype=np.uint8),
+            image=np.zeros(shape, dtype=np.uint8),
             timestamp=0.0,
             boxes=[(box, {"label": 1.0})],
             additional_params={"misb_st1909": FIXED_METADATA, "unrelated": "value"},
         )
 
-        result = list(self.make_perturber().perturb(frames=iter([frame])))[0]
+        result = list(perturber_assertions(perturb=self.make_perturber(), frames=iter([frame])))[0]
 
         result_boxes = list(result.boxes)
         assert len(result_boxes) == 1

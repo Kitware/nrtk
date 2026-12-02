@@ -67,11 +67,6 @@ class TestCodecMacroblockPerturber(
         """Return fresh frames for shared video interface tests."""
         return list(_make_random_frames(n=3))
 
-    def test_empty_input(self) -> None:
-        """Verify an empty video produces no output frames."""
-        inst = CodecMacroblockPerturber()
-        assert list(inst(frames=iter([]))) == []
-
     def test_round_trip_preserves_video_contract(self) -> None:
         """Verify codec round trips preserve the video-frame contract."""
         frames = list(_make_random_frames())

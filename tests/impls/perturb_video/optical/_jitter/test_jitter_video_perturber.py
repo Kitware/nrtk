@@ -20,8 +20,8 @@ from nrtk.impls.perturb_video.optical import JitterVideoPerturber
 from nrtk.impls.perturb_video.optical._jitter.los_motion import LOSMotionModel
 from nrtk.interfaces import VideoFrame
 from tests.impls import INPUT_DRONE_VIDEO_FILE_PATH
-from tests.impls.perturb_video.perturber_tests_mixin import PerturbVideoTestsMixin
-from tests.impls.perturb_video.test_perturber_utils import FrameRepeater, perturber_assertions
+from tests.impls.perturb_video.perturber_tests_mixin import NoOpVideoPerturberTestsMixin
+from tests.impls.perturb_video.test_perturber_utils import FrameRepeater
 from tests.utils.video_io import read_video
 
 # Use small images for fast CI
@@ -29,7 +29,7 @@ SMALL_SIZE = 32
 
 
 @pytest.mark.scipy
-class TestJitterVideoPerturber(PerturbVideoTestsMixin):
+class TestJitterVideoPerturber(NoOpVideoPerturberTestsMixin):
     impl_class = JitterVideoPerturber
 
     @override
@@ -45,6 +45,10 @@ class TestJitterVideoPerturber(PerturbVideoTestsMixin):
         }
         defaults.update(kwargs)
         return JitterVideoPerturber(**defaults)
+
+    @override
+    def make_noop_perturber(self) -> JitterVideoPerturber:
+        return self.make_perturber(severity=0.0)
 
     @override
     def make_frames(
@@ -215,18 +219,6 @@ class TestJitterVideoPerturber(PerturbVideoTestsMixin):
         out = list(self.make_perturber().perturb(frames=iter(self.make_frames(n=5))))
         assert not np.array_equal(out[2].image, frames[2].image)
 
-    def test_aliasing_contract(self) -> None:
-        """Repo-wide contract: inputs unmodified, no shared memory, dtype preserved."""
-        frames = self.make_frames(n=3)
-        for frame in frames:
-            frame.boxes = [
-                (AxisAlignedBoundingBox(min_vertex=(10.0, 10.0), max_vertex=(30.0, 30.0)), {"score": 1.0}),
-            ]
-            frame.additional_params = {"nested": {"k": [1, 2]}}
-        inst = self.make_perturber()
-        for _ in perturber_assertions(perturb=inst.perturb, frames=iter(frames)):
-            pass
-
     def test_box_contains_object_under_roll_and_shift(self) -> None:
         """After roll + displacement, the shifted box must still contain the warped object.
 
@@ -379,13 +371,6 @@ class TestJitterVideoPerturber(PerturbVideoTestsMixin):
             image_shape=(h, h, 3),
         )
         assert out == []
-
-    def test_zero_motion_is_identity_but_fresh_arrays(self) -> None:
-        """severity=0 leaves pixels untouched while still returning new arrays."""
-        frames = self.make_frames(n=2)
-        out = list(self.make_perturber(severity=0.0).perturb(frames=iter(frames)))
-        np.testing.assert_array_equal(out[0].image, frames[0].image)  # no 1-LSB warp residue
-        assert not np.shares_memory(out[0].image, frames[0].image)
 
     def test_zero_motion_still_validates_timestamps(self) -> None:
         """severity=0 applies the same timestamp bounds as the perturbing path."""
