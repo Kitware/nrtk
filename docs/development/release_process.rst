@@ -112,10 +112,9 @@ If a patch release for an older release version is being created, see the
       release candidate.
 
    f. Verify the supported Python versions and tox environments in
-      ``.gitlab-ci/.gitlab-test.yml`` and ``.gitlab-ci/.gitlab-prod.yml``.
-      Production jobs reuse the regular pytest matrix and script; the
-      ``NRTK_RELEASE_REF`` schedule variable selects the released code and
-      ``tox.ini`` to test.
+      ``.gitlab-ci/.gitlab-test.yml``. Mature release schedules run the same
+      pytest jobs as merge requests. The schedule's target tag selects the
+      released code, CI configuration, and ``tox.ini`` to test.
 
 2. Push the created branch to the upstream repository, not your fork (this is
    an exception to the normal forking workflow).
@@ -280,11 +279,14 @@ Update Mature Release CI
 Once a new release is created, the nightly CI should be updated for the new
 release.
 
-a. Create a new schedule under **Build → Pipeline schedules → New schedule**
-   set to run daily with ``NRTK_RELEASE_REF`` set to the new GitLab release
-   tag and ``SCHEDULE_TARGET`` set to ``prod``.
+a. Create a daily schedule under **Build → Pipeline schedules → New schedule**
+   with the release line as its description (for example, ``v1.1``), the new
+   release tag as its target, and ``SCHEDULE_TARGET`` set to ``prod``.
 
-b. Disable (or delete) the nightly pipeline for previous mature release.
+b. For subsequent patches, keep the schedule and change its target tag
+   (for example, from ``v1.1.1`` to ``v1.1.2``).
+
+c. Disable (or delete) schedules for release lines that are no longer supported.
 
 
 .. _Poetry's version command: https://python-poetry.org/docs/cli/#version
