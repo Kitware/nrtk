@@ -33,6 +33,11 @@
   extends: .test-setup
   tags:
     - $RUNNER_TAG
+  rules:
+    # The schedule selects the release tag; reuse the jobs tested by its MR.
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TARGET == "prod" && $CI_COMMIT_TAG
+      when: on_success
+    - !reference [.test-setup, rules]
   parallel:
     matrix:
       - TOX_ENV: core

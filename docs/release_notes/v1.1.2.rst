@@ -1,0 +1,24 @@
+v1.1.2
+======
+
+.. admonition:: JATIC Maturity I
+   :class: note
+
+   Release v1.1.2 has been assessed against and meets the requirements associated with JATIC Maturity
+   Level I under JATIC program standards v1.0.
+
+This patch release unifies mature release regression CI with merge request
+testing so scheduled notebook checks use the same pytest worker limits.
+Release schedules now select the code and CI configuration directly from
+their target release tag.
+
+Fixes
+-----
+
+* Reused the regular pytest jobs for mature release schedules, including their
+  setup, test matrix, worker limits, and artifacts. Notebook checks now respect
+  the four-worker cap in both merge request and mature release pipelines.
+
+* Removed separate production job definitions and the redundant release checkout.
+  Mature release schedules use their target tag without requiring the
+  ``NRTK_RELEASE_REF`` variable.
