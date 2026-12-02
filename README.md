@@ -296,7 +296,7 @@ reach out privately first, feel free to contact us at
 
 > [!NOTE] JATIC Maturity I
 >
-> Release v1.1.1 has been assessed against and meets the requirements associated
+> Release v1.1.2 has been assessed against and meets the requirements associated
 > with JATIC Maturity Level I under JATIC program standards v1.0.
 
 This material is based upon work supported by the Chief Digital and Artificial
