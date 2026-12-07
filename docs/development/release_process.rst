@@ -163,6 +163,9 @@ first, and *then* ``release`` into ``main``, if applicable (some exceptional
 patches may only make sense for specific versions and don't warrant integration
 into upstream main).
 
+Additionally, tags for this type of release may need to be manually pushed to
+a mirror: ``git push my-mirror-remote --tags``.
+
 Update Version Switcher
 -----------------------
 ``docs/_static/switcher.json`` powers the version dropdown shown at the top
