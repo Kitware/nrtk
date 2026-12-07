@@ -113,6 +113,67 @@ class TestCodecMacroblockPerturber(
 
         assert high_quantizer_mae > low_quantizer_mae
 
+    @pytest.mark.parametrize(
+        "kwargs",
+        [
+            pytest.param({}, id="defaults"),
+            pytest.param(
+                {
+                    "frame_rate": 15.0,
+                    "bit_rate": 32_000,
+                    "packet_loss_rate": 1.0,
+                    "packet_loss_preserve_keyframes": False,
+                },
+                id="compressed-packet-loss",
+            ),
+            pytest.param(
+                {
+                    "frame_rate": 60.0,
+                    "packet_loss_mode": "transport_stream",
+                    "packet_loss_rate": 1.0,
+                    "transport_loss_preserve_payload_starts": False,
+                    "frame_count_policy": "black",
+                },
+                id="transport-stream-loss",
+            ),
+        ],
+    )
+    def test_quantizer_identity(self, kwargs: dict) -> None:
+        """Verify zero quantizer yields equivalent, independent frames in input order."""
+        frames = list(_make_random_frames(n=5))
+        for frame in frames:
+            frame.additional_params["metadata"] = {"tags": ["test"]}
+        perturber = CodecMacroblockPerturber(quantizer=0, **kwargs)
+        output_frames = list(perturber(frames=iter(frames)))
+
+        assert len(output_frames) == len(frames)
+        for original, actual in zip(frames, output_frames, strict=True):
+            assert actual is not original
+            assert actual.timestamp == original.timestamp
+
+            np.testing.assert_array_equal(actual.image, original.image)
+            assert actual.image.dtype == original.image.dtype
+            assert not np.shares_memory(actual.image, original.image)
+
+            assert actual.boxes is not original.boxes
+            for (actual_box, actual_scores), (original_box, original_scores) in zip(
+                actual.boxes,
+                original.boxes,
+                strict=True,
+            ):
+                assert actual_box == original_box
+                assert actual_box is not original_box
+                assert actual_scores == original_scores
+                assert actual_scores is not original_scores
+
+            assert actual.additional_params == original.additional_params
+            assert actual.additional_params is not original.additional_params
+
+            actual_metadata = actual.additional_params["metadata"]
+            original_metadata = original.additional_params["metadata"]
+            assert actual_metadata is not original_metadata
+            assert actual_metadata["tags"] is not original_metadata["tags"]
+
     def test_regression(self, ssim_tiff_snapshot: SnapshotAssertion, monkeypatch: pytest.MonkeyPatch) -> None:
         """Regression testing results to detect codec compression changes."""
         # FFmpeg's automatic thread count depends on the host and can change encoded output
@@ -232,7 +293,7 @@ class TestCodecMacroblockPerturber(
                 {"min_bit_rate": 32_000, "encoder_options": {"maxrate": "64k"}},
                 pytest.raises(ValueError, match="rate-control"),
             ),
-            ({"quantizer": 0}, pytest.raises(ValueError, match="quantizer")),
+            ({"quantizer": -1}, pytest.raises(ValueError, match="quantizer")),
             ({"crf": -1}, pytest.raises(ValueError, match="crf")),
             (
                 {"quantizer": 20, "crf": 32},

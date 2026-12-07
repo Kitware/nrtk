@@ -96,9 +96,10 @@ class CodecMacroblockPerturber(PerturbVideo):
             frame_rate:
                 Frame rate for the encoded stream. If ``None``, infer from input timestamps.
             quantizer:
-                Fixed FFmpeg ``qmin`` / ``qmax`` value on range [1, 31], where
+                Fixed FFmpeg ``qmin`` / ``qmax`` value on range [0, 31], where
                 larger values apply stronger compression. This is reliable for
                 the default ``mpeg4`` encoder, but support is codec-dependent.
+                If ``0``, video frames are not modified.
             crf:
                 Optional constant rate factor value, passed as FFmpeg ``crf``.
                 Larger values generally apply stronger compression, but support
@@ -247,8 +248,23 @@ class CodecMacroblockPerturber(PerturbVideo):
                 If the encoded stream cannot be decoded or the strict frame-count policy detects a mismatch.
         """
         input_frames = list(frames)
-        if len(input_frames) == 0:
-            return
+        if self.quantizer == 0 or not input_frames:
+            for frame in input_frames:
+                yield VideoFrame(
+                    image=frame.image.copy(),
+                    timestamp=frame.timestamp,
+                    boxes=deepcopy(frame.boxes),
+                    additional_params=deepcopy(frame.additional_params),
+                )
+        else:
+            yield from self._perturb_with_codec(input_frames=input_frames)
+
+    def _perturb_with_codec(
+        self,
+        *,
+        input_frames: list[VideoFrame],
+        **_: Any,
+    ) -> Generator[VideoFrame, None, None]:
 
         self._validate_frame_images(frames=input_frames)
 
@@ -307,8 +323,8 @@ class CodecMacroblockPerturber(PerturbVideo):
     ) -> None:
         if sum(value is not None for value in (quantizer, crf, qp)) > 1:
             raise ValueError("Only one of quantizer, crf, or qp may be provided.")
-        if quantizer is not None and not 1 <= quantizer <= 31:
-            raise ValueError("quantizer must be in [1, 31] when provided.")
+        if quantizer is not None and not 0 <= quantizer <= 31:
+            raise ValueError("quantizer must be in [0, 31] when provided.")
         if crf is not None and crf < 0:
             raise ValueError("crf must be >= 0 when provided.")
         if qp is not None and qp < 0:
