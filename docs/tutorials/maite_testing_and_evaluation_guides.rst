@@ -4,9 +4,9 @@ Testing & Evaluation Guides with MAITE
 Many robustness testing workflows benefit from using NRTK alongside other tools such as the
 `JATIC <https://cdao.pages.jatic.net/public/>`_ program's
 `Modular AI Trustworthy Engineering (MAITE) <https://github.com/mit-ll-ai-technology/maite>`_ toolbox. While NRTK
-focuses on realistic image perturbations, MAITE provides a standardized interface for evaluating model performance
-across a set of test conditions. Using these tools together enables modular, reproducible assessments of AI robustness
-under simulated operational risks.
+focuses on realistic image and video perturbations, MAITE provides a standardized interface for evaluating model
+performance across a set of test conditions. Using these tools together enables modular, reproducible assessments of AI
+robustness under simulated operational risks.
 
 The following notebooks showcase how NRTK perturbations can be applied to simulate key
 :doc:`operational risks </explanations/risk_factors>` within a
@@ -224,6 +224,75 @@ Perturbations from sensor optics, camera physics, and atmospheric distortion.
 
 ----
 
+Full-Motion Video
+-----------------
+
+Evaluate model robustness to full-motion video perturbations.
+
+.. grid:: 1 2 2 2
+   :gutter: 3
+   :padding: 2 2 0 0
+
+   .. grid-item-card:: :material-regular:`light_mode` Framewise Video Perturbations
+      :class-card: sd-border-1
+
+      Measure the effect of brightness changes in each video frame on multi-object tracking.
+
+      +++
+
+      .. button-ref:: /examples/maite/framewise_video
+         :color: primary
+         :outline:
+
+         Open Notebook →
+
+   .. grid-item-card:: :material-regular:`videocam` Transport-Stream Packet Loss
+      :class-card: sd-border-1
+
+      Measure the effect of packet loss in a video transport stream on multi-object tracking.
+
+      +++
+
+      .. button-ref:: /examples/maite/transport_packet_loss
+         :color: primary
+         :outline:
+
+         Open Notebook →
+
+   .. grid-item-card:: :material-regular:`subtitles` Video Burn-In Overlays
+      :class-card: sd-border-1
+
+      Measure the effect of MISB ST 1909 metadata overlays on multi-object tracking.
+
+      +++
+
+      .. button-ref:: /examples/maite/misb_st1909_burn_in
+         :color: primary
+         :outline:
+
+         Open Notebook →
+
+   .. grid-item-card:: :material-regular:`waves` Atmospheric Turbulence on Video
+      :class-card: sd-border-1
+
+      Measure the effect of atmospheric blur and image motion on multi-object tracking.
+
+      +++
+
+      .. button-ref:: /examples/maite/turbulence_video
+         :color: primary
+         :outline:
+
+         Open Notebook →
+
+.. seealso::
+   For framewise perturbations, see :doc:`/explanations/framewise_perturber`.
+   For packet-loss settings, see the :ref:`Packet Loss <packet loss>` section of the
+   :doc:`codec how-to </examples/codec_macroblock_perturber>`.
+   For burn-in overlays, see the :doc:`burn-in how-to </examples/misb_st1909_burn_in_perturber>`.
+
+----
+
 .. toctree::
    :hidden:
 
@@ -237,3 +306,7 @@ Perturbations from sensor optics, camera physics, and atmospheric distortion.
    /examples/maite/motion_jitter
    /examples/maite/atmospheric_turbulence
    /examples/maite/radial_distortion
+   /examples/maite/framewise_video
+   /examples/maite/transport_packet_loss
+   /examples/maite/misb_st1909_burn_in
+   /examples/maite/turbulence_video
