@@ -367,42 +367,47 @@ def test_points_in_polygon_impl(points: list[list[float]], expected: list[bool])
 
 @pytest.mark.waterdroplet
 def test_compute_refraction_mapping_impl() -> None:
-    """Test compute_refraction_mapping_impl produces valid output."""
-    # Create minimal test inputs
-    xs = np.array([5, 6], dtype=np.int64)
-    ys = np.array([5, 6], dtype=np.int64)
+    """Check per-droplet geometry lookup and image-order coordinate maps."""
+    width, height = 10, 10
+    labels = np.full((width, height), -1, dtype=np.intp)
+    labels[6, 4] = 0
+    labels[3, 6] = 1
 
-    # Create a simple glass coordinate system (10x10x3)
-    gls = np.zeros((10, 10, 3), dtype=np.float64)
-    for i in range(10):
-        for j in range(10):
-            gls[i, j] = [float(i), float(j), 30.0]
+    # Changed for valid geometry with mappings
+    normal = np.array([0.0, 0.0, 1.0], dtype=np.float64)
+    centers = np.array([[1.5, -1.0, 28.0], [-3.0, 2.5, 27.0]])
+    radii = np.array([3.25, 4.0])
 
-    normal = np.array([0.0, -1.0, 1.0], dtype=np.float64)
+    x, y = np.indices(labels.shape, dtype=np.float64)
+    # True focal length 2 --> pixel f_x, f_y = 2*10 = 20
+    gls = np.stack(
+        (2 * (x - 5), 2 * (y - 5), np.full_like(x, 30.0)),
+        axis=-1,
+    )
+
     n_air = 1.0
     n_water = 1.33
     m_dist = 30
     b_dist = 1000
-    center = np.array([5.0, 5.0, 29.5], dtype=np.float64)
-    radius = 0.5
-    intrinsic = np.array([[400, 0, 5], [0, 400, 5], [0, 0, 1]], dtype=np.float64)
+    intrinsic = np.array([[20, 0, 5], [0, 20, 5], [0, 0, 1]], dtype=np.float64)
 
     u_out, v_out = compute_refraction_mapping_impl(
-        xs=xs,
-        ys=ys,
+        labels=labels,
         gls=gls,
         normal=normal,
         n_air=n_air,
         n_water=n_water,
         M=m_dist,
         B=b_dist,
-        center=center,
-        radius=radius,
+        centers=centers,
+        radii=radii,
         intrinsic=intrinsic,
     )
 
-    # Verify output shape and type
-    assert u_out.shape == (2,)
-    assert v_out.shape == (2,)
-    assert u_out.dtype == np.float64
-    assert v_out.dtype == np.float64
+    expected_v, expected_u = np.indices((height, width), dtype=np.intp)
+    expected_u[4, 6], expected_v[4, 6] = 5, 6
+    expected_u[6, 3], expected_v[6, 3] = 4, 7
+
+    assert u_out.dtype == v_out.dtype == np.dtype(np.intp)
+    np.testing.assert_array_equal(u_out, expected_u)
+    np.testing.assert_array_equal(v_out, expected_v)

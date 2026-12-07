@@ -98,110 +98,119 @@ def points_in_polygon_impl(*, points: np.ndarray, polygon: np.ndarray) -> np.nda
     return result
 
 
-def compute_refraction_mapping_impl(
+def compute_refraction_mapping_impl(  # noqa: C901 - keep the per-pixel refraction steps together
     *,
-    xs: np.ndarray,
-    ys: np.ndarray,
+    labels: np.ndarray,
     gls: np.ndarray,
     normal: np.ndarray,
     n_air: float,
     n_water: float,
     M: int,  # noqa: N803 - physics convention for glass-plane distance
     B: int,  # noqa: N803 - physics convention for background-plane distance
-    center: np.ndarray,
-    radius: float,
+    centers: np.ndarray,
+    radii: np.ndarray,
     intrinsic: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Compute refraction mapping for all pixels in a droplet.
+    """Compute the source pixel for each destination pixel in the image.
 
     This is the pure Python implementation that computes where each pixel maps to
     after refraction through the water droplet.
 
     Args:
-        xs: Array of x coordinates for pixels in the droplet.
-        ys: Array of y coordinates for pixels in the droplet.
-        gls: Glass coordinate system mapping matrix.
+        labels: Droplet IDs indexed as [x, y], with -1 for background.
+        gls: Glass coordinate system mapping matrix indexed as [x, y].
         normal: Normal vector to the glass plane.
         n_air: Refractive index of air.
         n_water: Refractive index of water.
         M: Distance to glass plane in cm.
         B: Distance to background plane in cm.
-        center: Center of the droplet sphere.
-        radius: Radius of the droplet sphere.
+        centers: Sphere centers, indexed by droplet ID.
+        radii: Sphere radii, indexed by droplet ID.
         intrinsic: Camera intrinsic matrix.
 
     Returns:
-        Tuple of (u_coords, v_coords) arrays with mapped pixel coordinates.
+        Integer (u_coords, v_coords) arrays in image order [y, x].
+        Background pixels map to themselves.
     """
-    n_pixels = xs.shape[0]
-    u_out = np.empty(n_pixels, dtype=np.float64)
-    v_out = np.empty(n_pixels, dtype=np.float64)
+    w, h = labels.shape
+    u_out = np.empty((h, w), dtype=np.intp)
+    v_out = np.empty((h, w), dtype=np.intp)
 
     # Precompute constants
     normal_dot = normal[0] * normal[0] + normal[1] * normal[1] + normal[2] * normal[2]
     o_g = (normal[2] * M / normal_dot) * normal
     gamma = np.arcsin(n_air / n_water)
 
-    for i in range(n_pixels):
-        x = xs[i]
-        y = ys[i]
-        p_g = gls[x, y]
+    for y in numba.prange(h):
+        for x in range(w):
+            u_out[y, x] = x
+            v_out[y, x] = y
 
-        # Compute alpha and beta for refraction at glass surface
-        p_g_norm = np.sqrt(p_g[0] ** 2 + p_g[1] ** 2 + p_g[2] ** 2)
-        p_g_dot_normal = p_g[0] * normal[0] + p_g[1] * normal[1] + p_g[2] * normal[2]
-        alpha = np.arccos(p_g_dot_normal / p_g_norm)
-        beta = np.arcsin(n_air * np.sin(alpha) / n_water)
+            droplet_id = labels[x, y]
+            if droplet_id < 0:
+                continue
+            center = centers[droplet_id]
+            radius = radii[droplet_id]
+            p_g = gls[x, y]
 
-        # Compute refracted ray direction at glass surface
-        po = p_g - o_g
-        po_norm = np.sqrt(po[0] ** 2 + po[1] ** 2 + po[2] ** 2)
-        po = po / po_norm
-        tan_beta = np.tan(beta)
-        i_1 = normal + tan_beta * po
-        i_1_norm = np.sqrt(i_1[0] ** 2 + i_1[1] ** 2 + i_1[2] ** 2)
-        i_1 = i_1 / i_1_norm
+            # Compute alpha and beta for refraction at glass surface
+            p_g_norm = np.sqrt(p_g[0] ** 2 + p_g[1] ** 2 + p_g[2] ** 2)
+            p_g_dot_normal = p_g[0] * normal[0] + p_g[1] * normal[1] + p_g[2] * normal[2]
+            alpha = np.arccos(p_g_dot_normal / p_g_norm)
+            beta = np.arcsin(n_air * np.sin(alpha) / n_water)
 
-        # Find intersection with sphere
-        oc = p_g - center
-        tmp = i_1[0] * oc[0] + i_1[1] * oc[1] + i_1[2] * oc[2]
-        oc_dot = oc[0] * oc[0] + oc[1] * oc[1] + oc[2] * oc[2]
-        d = -tmp + np.sqrt(abs(tmp**2 - oc_dot + radius**2))
-        p_w = p_g + d * i_1
+            # Compute refracted ray direction at glass surface
+            po = p_g - o_g
+            po_norm = np.sqrt(po[0] ** 2 + po[1] ** 2 + po[2] ** 2)
+            po = po / po_norm
+            tan_beta = np.tan(beta)
+            i_1 = normal + tan_beta * po
+            i_1_norm = np.sqrt(i_1[0] ** 2 + i_1[1] ** 2 + i_1[2] ** 2)
+            i_1 = i_1 / i_1_norm
 
-        # Compute normal at sphere surface
-        normal_w = p_w - center
-        normal_w_norm = np.sqrt(normal_w[0] ** 2 + normal_w[1] ** 2 + normal_w[2] ** 2)
-        normal_w = normal_w / normal_w_norm
+            # Find intersection with sphere
+            oc = p_g - center
+            tmp = i_1[0] * oc[0] + i_1[1] * oc[1] + i_1[2] * oc[2]
+            oc_dot = oc[0] * oc[0] + oc[1] * oc[1] + oc[2] * oc[2]
+            d = -tmp + np.sqrt(abs(tmp**2 - oc_dot + radius**2))
+            p_w = p_g + d * i_1
 
-        # Compute tangent direction
-        nw_dot_nw = normal_w[0] * normal_w[0] + normal_w[1] * normal_w[1] + normal_w[2] * normal_w[2]
-        pw_dot_nw = p_w[0] * normal_w[0] + p_w[1] * normal_w[1] + p_w[2] * normal_w[2]
-        pg_dot_nw = p_g[0] * normal_w[0] + p_g[1] * normal_w[1] + p_g[2] * normal_w[2]
-        d2 = (pw_dot_nw - pg_dot_nw) / nw_dot_nw
-        p_a = p_w - (d2 * normal_w + p_g)
-        p_a_norm = np.sqrt(p_a[0] ** 2 + p_a[1] ** 2 + p_a[2] ** 2)
-        if p_a_norm > 1e-10:
-            p_a = p_a / p_a_norm
+            # Compute normal at sphere surface
+            normal_w = p_w - center
+            normal_w_norm = np.sqrt(normal_w[0] ** 2 + normal_w[1] ** 2 + normal_w[2] ** 2)
+            normal_w = normal_w / normal_w_norm
 
-        # Compute angle of incidence at sphere
-        pw_minus_pg = p_w - p_g
-        pw_pg_norm = np.sqrt(pw_minus_pg[0] ** 2 + pw_minus_pg[1] ** 2 + pw_minus_pg[2] ** 2)
-        nw_dot_pwpg = normal_w[0] * pw_minus_pg[0] + normal_w[1] * pw_minus_pg[1] + normal_w[2] * pw_minus_pg[2]
-        eta = np.arccos(nw_dot_pwpg / pw_pg_norm)
+            # Compute tangent direction
+            nw_dot_nw = normal_w[0] * normal_w[0] + normal_w[1] * normal_w[1] + normal_w[2] * normal_w[2]
+            pw_dot_nw = p_w[0] * normal_w[0] + p_w[1] * normal_w[1] + p_w[2] * normal_w[2]
+            pg_dot_nw = p_g[0] * normal_w[0] + p_g[1] * normal_w[1] + p_g[2] * normal_w[2]
+            d2 = (pw_dot_nw - pg_dot_nw) / nw_dot_nw
+            p_a = p_w - (d2 * normal_w + p_g)
+            p_a_norm = np.sqrt(p_a[0] ** 2 + p_a[1] ** 2 + p_a[2] ** 2)
+            if p_a_norm > 1e-10:
+                p_a = p_a / p_a_norm
 
-        # Clamp eta to avoid total internal reflection
-        if eta >= gamma:
-            eta = gamma - 0.2
+            # Compute angle of incidence at sphere
+            pw_minus_pg = p_w - p_g
+            pw_pg_norm = np.sqrt(pw_minus_pg[0] ** 2 + pw_minus_pg[1] ** 2 + pw_minus_pg[2] ** 2)
+            nw_dot_pwpg = normal_w[0] * pw_minus_pg[0] + normal_w[1] * pw_minus_pg[1] + normal_w[2] * pw_minus_pg[2]
+            eta = np.arccos(nw_dot_pwpg / pw_pg_norm)
 
-        # Compute refracted ray at sphere surface
-        theta = np.arcsin(n_water * np.sin(eta) / n_air)
-        i_2 = normal_w + np.tan(theta) * p_a
-        p_e = p_w + ((B - p_w[2]) / i_2[2]) * i_2
+            # Clamp eta to avoid total internal reflection
+            if eta >= gamma:
+                eta = gamma - 0.2
 
-        # Project to image plane
-        u_out[i] = np.round((intrinsic[0, 0] * p_e[0] + intrinsic[0, 2] * p_e[2]) / B)
-        v_out[i] = np.round((intrinsic[1, 1] * p_e[1] + intrinsic[1, 2] * p_e[2]) / B)
+            # Compute refracted ray at sphere surface
+            theta = np.arcsin(n_water * np.sin(eta) / n_air)
+            i_2 = normal_w + np.tan(theta) * p_a
+            p_e = p_w + ((B - p_w[2]) / i_2[2]) * i_2
+
+            # Project to the image plane and keep the identity mapping for invalid rays.
+            u = (intrinsic[0, 0] * p_e[0] + intrinsic[0, 2] * p_e[2]) / B
+            v = (intrinsic[1, 1] * p_e[1] + intrinsic[1, 2] * p_e[2]) / B
+            if np.isfinite(u) and np.isfinite(v):
+                u_out[y, x] = int(min(max(np.rint(u), 0.0), w - 1))
+                v_out[y, x] = int(min(max(np.rint(v), 0.0), h - 1))
 
     return u_out, v_out
 
@@ -219,16 +228,15 @@ class ComputeRefractionMappingProtocol(Protocol):
     def __call__(
         self,
         *,
-        xs: np.ndarray,
-        ys: np.ndarray,
+        labels: np.ndarray,
         gls: np.ndarray,
         normal: np.ndarray,
         n_air: float,
         n_water: float,
         M: int,  # noqa: N803 - physics convention for glass-plane distance
         B: int,  # noqa: N803 - physics convention for background-plane distance
-        center: np.ndarray,
-        radius: float,
+        centers: np.ndarray,
+        radii: np.ndarray,
         intrinsic: np.ndarray,
     ) -> tuple[np.ndarray, np.ndarray]: ...
 
@@ -298,7 +306,7 @@ class Bezier:
         return self.bezier()
 
     def bezier(self) -> np.ndarray[Any, Any]:
-        """Draw Bézier curve by interpolating segments based on the Bernstein basis poynomial function.
+        """Draw Bezier curve by interpolating segments based on the Bernstein basis poynomial function.
 
         The Bezier curve equation is derived by combining the Bernstein basis polynomials with the control points:
             B(t) =  ∑(i=0 to n) B(i, n)(t) * P(i)
@@ -739,10 +747,10 @@ class WaterDropletPerturber(NumpyRandomPerturbImage):
             gls: Glass (3D) coordinate system mapping matrix.
 
         Returns:
-            Truth mask of valid pixels.
+            Integer droplet labels indexed as [x, y], with -1 for background.
         """
         p = gls
-        q: np.ndarray[Any, Any] = np.ones(p.shape[:2]) * -1
+        q: np.ndarray = np.full(p.shape[:2], -1, dtype=np.intp)
         for i, (center, radius) in enumerate(zip(self.g_centers, self.g_radius, strict=False)):
             dist = np.linalg.norm(p - center, axis=-1)
             # Give the true/false values of where the points of the image are within sphere
@@ -769,7 +777,7 @@ class WaterDropletPerturber(NumpyRandomPerturbImage):
                 edgy: float = 0.5,
                 scale: float = 1,
             ) -> np.ndarray:
-                """Helper function to get all random points within Bézier curve."""
+                """Helper function to get all random points within Bezier curve."""
                 pts_lst = [pts_lst_array[0:2]]
                 enclosed_points = np.empty((0, 2), dtype=np.int64)
                 for c in pts_lst:
@@ -798,8 +806,8 @@ class WaterDropletPerturber(NumpyRandomPerturbImage):
 
                 return enclosed_points
 
-            # Draw a Bézier shape centered at the center of the sphere and
-            # find all the pixels that fall within the Bézier shape
+            # Draw a Bezier shape centered at the center of the sphere and
+            # find all the pixels that fall within the Bezier shape
             all_points = _get_all_points(
                 pts_lst_array=cent,
                 rng=self._rng,
@@ -850,59 +858,28 @@ class WaterDropletPerturber(NumpyRandomPerturbImage):
             M=self.M,
         )
 
-        # Initiate mask for blurring purposes
-        mask = np.zeros((h, w), dtype=np.uint8)
-
         # Create random spherical droplets
         self._get_sphere_raindrop(width=w, height=h, gls=gls)
 
-        # Create the matrix that determines what points are in the droplets
-        # Also initializes the function that perturbs the spheres
-        q = self._in_sphere_raindrop(gls)
+        # Rasterize the droplet IDs used for refraction and the blur mask
+        labels = self._in_sphere_raindrop(gls)
 
-        rain_image = copy.deepcopy(image)
-        for idx in np.unique(q):
-            if idx != -1:
-                idx_int = int(idx)
-                idxs = np.where(q == idx)
-                xs = idxs[0].astype(np.int64)
-                ys = idxs[1].astype(np.int64)
+        u_coords, v_coords = _compute_refraction_mapping(
+            labels=labels,
+            gls=gls,
+            normal=self.normal,
+            n_air=self.n_air,
+            n_water=self.n_water,
+            M=self.M,
+            B=self.B,
+            centers=np.asarray(self.centers, dtype=np.float64).reshape((-1, 3)),
+            radii=np.asarray(self.radius, dtype=np.float64),
+            intrinsic=intrinsic,
+        )
 
-                if xs.size == 0:
-                    continue
-
-                # Vectorized computation of refraction mapping for all pixels in this droplet
-                u_coords, v_coords = _compute_refraction_mapping(
-                    xs=xs,
-                    ys=ys,
-                    gls=gls,
-                    normal=self.normal,
-                    n_air=self.n_air,
-                    n_water=self.n_water,
-                    M=self.M,
-                    B=self.B,
-                    center=self.centers[idx_int],
-                    radius=self.radius[idx_int],
-                    intrinsic=intrinsic,
-                )
-
-                # Vectorized bounds clamping
-                u_coords = np.clip(u_coords, 0, w - 1).astype(np.int64)
-                v_coords = np.clip(v_coords, 0, h - 1).astype(np.int64)
-
-                # Vectorized image and mask update
-                dest_y = ys - 1
-                dest_x = xs - 1
-
-                # Ensure destination indices are valid
-                valid_mask = (dest_y >= 0) & (dest_y < h) & (dest_x >= 0) & (dest_x < w)
-                dest_y = dest_y[valid_mask]
-                dest_x = dest_x[valid_mask]
-                u_coords = u_coords[valid_mask]
-                v_coords = v_coords[valid_mask]
-
-                rain_image[dest_y, dest_x] = image[v_coords, u_coords]
-                mask[dest_y, dest_x] = 255
+        rain_image = image[v_coords, u_coords]
+        mask = (labels.T >= 0).astype(np.uint8)
+        mask *= 255
 
         return rain_image, mask
 
