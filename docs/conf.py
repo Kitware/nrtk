@@ -112,7 +112,7 @@ prev_next_flow_pages = [
     "index",
     "getting_started/quickstart",
     "getting_started/installation",
-    "getting_started/first_perturbation",
+    "examples/first_image_perturbation",
     "getting_started/where_to_go_next",
 ]
 
