@@ -1,0 +1,90 @@
+name: Notebooks
+
+# Runs the example notebooks end to end with papermill. On demand only (Actions
+# tab -> Notebooks -> Run workflow) and never required. The GPU-only
+# generative_perturbers.ipynb is not included: there are no GPU runners.
+on:
+  workflow_dispatch:
+    inputs:
+      notebook:
+        description: "Notebook path to run, e.g. docs/examples/maite/fog_haze.ipynb (blank runs all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PY_COLORS: "1"
+  PIP_EXTRA_INDEX_URL: "https://download.pytorch.org/whl/cpu"
+
+jobs:
+  select:
+    runs-on: ubuntu-latest
+    outputs:
+      notebooks: ${{ steps.list.outputs.notebooks }}
+    steps:
+      - id: list
+        env:
+          NOTEBOOK: ${{ inputs.notebook }}
+        run: |
+          all='[
+            "docs/examples/albumentations_perturber.ipynb",
+            "docs/examples/end_to_end_overview.ipynb",
+            "docs/examples/optical_perturbers.ipynb",
+            "docs/examples/photometric_perturbers.ipynb",
+            "docs/examples/pybsm_default_config.ipynb",
+            "docs/examples/codec_macroblock_perturber.ipynb",
+            "docs/examples/misb_st1909_burn_in_perturber.ipynb",
+            "docs/examples/experimental_guard.ipynb",
+            "docs/examples/maite/affine_transformations.ipynb",
+            "docs/examples/maite/extreme_illumination.ipynb",
+            "docs/examples/maite/visual_focus.ipynb",
+            "docs/examples/maite/fog_haze.ipynb",
+            "docs/examples/maite/motion_jitter.ipynb",
+            "docs/examples/maite/lens_flare.ipynb",
+            "docs/examples/maite/radial_distortion.ipynb",
+            "docs/examples/maite/atmospheric_turbulence.ipynb",
+            "docs/examples/maite/sensor_resolution_and_noise.ipynb",
+            "docs/examples/maite/water_droplets.ipynb",
+            "docs/examples/maite/framewise_video.ipynb",
+            "docs/examples/maite/transport_packet_loss.ipynb",
+            "docs/examples/maite/misb_st1909_burn_in.ipynb",
+            "docs/examples/maite/turbulence_video.ipynb"
+          ]'
+          if [[ -n "$NOTEBOOK" ]]; then
+            echo "notebooks=$(jq -cn --arg nb "$NOTEBOOK" '[$nb]')" >> "$GITHUB_OUTPUT"
+          else
+            echo "notebooks=$(jq -c . <<<"$all")" >> "$GITHUB_OUTPUT"
+          fi
+
+  notebook:
+    name: notebook (${{ matrix.notebook }})
+    needs: select
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        notebook: ${{ fromJSON(needs.select.outputs.notebooks) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lfs
+        with:
+          save-cache: "true"
+      - uses: ./.github/actions/setup-tox
+        with:
+          python-version: "3.13"
+      - name: Install ffmpeg
+        # matplotlib's to_html5_video() shells out to ffmpeg to render video notebooks
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y ffmpeg
+      - name: Run notebook
+        env:
+          NOTEBOOK: ${{ matrix.notebook }}
+        run: tox -r -e papermill -- "$NOTEBOOK" /dev/null
