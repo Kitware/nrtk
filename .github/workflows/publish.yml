@@ -1,0 +1,72 @@
+name: Publish
+
+# Builds and publishes nrtk to PyPI when a release tag (e.g. v1.2.3) is pushed.
+# Uses PyPI trusted publishing (OIDC), so no API token is stored in the repo.
+# This requires a trusted publisher on the PyPI `nrtk` project for
+# owner Kitware, repository nrtk, workflow publish.yml, environment pypi.
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    # Only publish from the official repository, not forks.
+    if: github.repository == 'Kitware/nrtk'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Install poetry
+        run: |
+          python -m pip install --root-user-action=ignore -U "poetry>=2.2" -q
+          poetry --version
+          poetry check
+      # Ensure the tag is a release version and matches the package version.
+      - name: Check tag matches package version
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$REF_NAME" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+            echo "ERROR: Tag ${REF_NAME} is not a release tag (expected vX.Y.Z)."
+            exit 1
+          fi
+          PACKAGE_VERSION="v$(poetry version -s)"
+          if [[ "$REF_NAME" != "$PACKAGE_VERSION" ]]; then
+            echo "ERROR: Git tag reference and package version are NOT synonymous."
+            echo "       Package version: ${PACKAGE_VERSION}"
+            echo "       Git ref name   : ${REF_NAME}"
+            exit 1
+          fi
+      - name: Build sdist and wheel
+        run: poetry build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/nrtk/
+    permissions:
+      id-token: write  # required for trusted publishing
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1

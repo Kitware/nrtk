@@ -1,0 +1,219 @@
+name: Tests
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PY_COLORS: "1"
+  # GitHub-hosted runners have 4 vCPUs / 16 GB, so cap the xdist workers there.
+  PYTEST_ADDOPTS: "--maxprocesses=4"
+  # There are no GPU runners, so install CPU-only torch wheels. These are much
+  # smaller than the default CUDA ones (disk space and install time) and behave
+  # the same here since every env runs with CUDA_VISIBLE_DEVICES blanked.
+  PIP_EXTRA_INDEX_URL: "https://download.pytorch.org/whl/cpu"
+
+jobs:
+  # Populate the LFS cache once so the matrix jobs below restore it instead of
+  # each downloading the test data from LFS.
+  lfs-cache:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lfs
+        with:
+          save-cache: "true"
+
+  pytest:
+    name: pytest (py${{ matrix.python-version }}-${{ matrix.tox-env }})
+    needs: lfs-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        # diffusion-gpu is not ported: there are no GPU runners.
+        tox-env: [
+            "core",
+            "opencv",
+            "albumentations",
+            "pillow",
+            "skimage",
+            "pybsm",
+            "hcipy",
+            "pyav",
+            "maite",
+            "tools",
+            "waterdroplet",
+            "diffusion",
+            "scipy",
+            "optional",
+            "notebooks",
+          ]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lfs
+      - uses: ./.github/actions/setup-tox
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run tox
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+          TOX_ENV: ${{ matrix.tox-env }}
+        # Convert PYTHON_VERSION (3.10) to tox factor (py310) and run specific env
+        run: tox -e "py${PYTHON_VERSION//./}-${TOX_ENV}"
+      - name: Upload coverage and junit reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-py${{ matrix.python-version }}-${{ matrix.tox-env }}
+          path: |
+            .coverage.*
+            .junit.*.xml
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 1
+
+  coverage:
+    needs: pytest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-tox
+        with:
+          python-version: "3.10"
+      - name: Download coverage data from pytest jobs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: test-results-*
+          merge-multiple: true
+      - name: Combine coverage and enforce threshold
+        run: tox -e coverage
+      - name: Write coverage summary
+        if: always() && hashFiles('.coverage') != ''
+        run: .tox/coverage/bin/coverage report --format=markdown --precision=2 --skip-covered >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload combined coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: |
+            coverage.xml
+            .coverage
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Codecov report submission
+        # The 90% gate is enforced by `tox -e coverage` above; Codecov is for
+        # reporting only, so an upload problem (e.g. CODECOV_TOKEN not set yet)
+        # does not fail the job.
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          fail_ci_if_error: false
+          files: coverage.xml
+          flags: unittests
+          disable_search: true
+
+  # Doctests and doc code blocks. Kept out of the pytest matrix so they never
+  # feed the coverage combine/gate (they also run --no-cov).
+  doctests:
+    name: doctests (py${{ matrix.python-version }})
+    needs: lfs-cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # Same versions as the GitLab tox:docs job (3.14 not included there).
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lfs
+      - uses: ./.github/actions/setup-tox
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run tox
+        env:
+          PYTHON_VERSION: ${{ matrix.python-version }}
+        run: tox -e "py${PYTHON_VERSION//./}-doctests"
+
+  # NRTK-XAITK workflow utility tests. These verify the import guard behavior
+  # of the notebook helper modules in docs/examples/xaitk_saliency_workflow/.
+  # The "core"-marked tests mock missing dependencies to verify import guards;
+  # the "xaitk"-marked canary tests verify real imports work when deps are present.
+  xaitk-notebook-tests:
+    name: xaitk-notebook-tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install poetry
+        run: |
+          python -m pip install --root-user-action=ignore -U "poetry>=2.2" -q
+          poetry --version
+          poetry check
+      - name: Install nrtk (no optional extras) and test runner
+        run: |
+          poetry sync --only-root -q
+          poetry run pip install -q pytest "pytest-xdist>=3.8.0"
+      - name: Import guard tests (deps not installed)
+        run: >-
+          poetry run pytest -n auto -rfE --tb=short -q --no-header --disable-warnings
+          -m "core"
+          docs/examples/xaitk_saliency_workflow/notebook_tests/
+          -o "addopts=" -o "testpaths="
+      - name: Install optional deps for canary tests
+        run: |
+          poetry run pip install -q maite xaitk-saliency torch ultralytics datasets transformers
+          # opencv-python-headless avoids the libGL.so.1 requirement on headless runners
+          poetry run pip uninstall -y -q opencv-python opencv-python-headless
+          poetry run pip install -q opencv-python-headless
+      - name: Canary tests (fail if deps are installed but imports still break)
+        run: >-
+          poetry run pytest -n auto -rfE --tb=short -q --no-header --disable-warnings
+          -m "xaitk"
+          docs/examples/xaitk_saliency_workflow/notebook_tests/
+          -o "addopts=" -o "testpaths="
+
+  # Single status to mark as required in branch protection, so the matrix
+  # entries don't each have to be listed.
+  tests-passed:
+    name: All tests passed
+    needs: [pytest, coverage, doctests, xaitk-notebook-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check upstream job results
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq . <<<"$RESULTS"
+          if ! jq -e 'all(.[]; .result == "success")' <<<"$RESULTS" >/dev/null; then
+            echo "::error::One or more required jobs did not succeed:"
+            jq -r 'to_entries[] | select(.value.result != "success") | "  \(.key): \(.value.result)"' <<<"$RESULTS"
+            exit 1
+          fi

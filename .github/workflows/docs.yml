@@ -1,0 +1,98 @@
+name: Documentation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PY_COLORS: "1"
+
+jobs:
+  # PRs into anything but `release` should add a pending release note.
+  release-notes:
+    if: github.event_name == 'pull_request' && github.base_ref != 'release'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check for release notes
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "${BASE_REF}" --depth 1
+          scripts/check_for_release_notes.sh "origin/${BASE_REF}"
+
+  markdownlint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DavidAnson/markdownlint-cli2-action@v25
+        with:
+          globs: |
+            README.md
+            CONTRIBUTING.md
+            ROADMAP.md
+            docs/**/*.md
+
+  # Sphinx HTML build. The output is uploaded as an artifact for previewing and
+  # is what check-links runs against. Published docs live on Read the Docs.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup-lfs
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Install poetry
+        run: |
+          python -m pip install --root-user-action=ignore -U "poetry>=2.2" -q
+          poetry --version
+          poetry check
+      - name: Install docs dependencies
+        run: poetry sync --only main,docs,tests,linting --extras "pybsm headless maite tools skimage pillow albumentations waterdroplet diffusion hcipy pyav scipy"
+      - name: Build HTML
+        working-directory: docs
+        run: poetry run make html
+      - name: Upload HTML
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-html
+          path: docs/_build/html/
+          retention-days: 7
+
+  check-links:
+    if: github.event_name == 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - name: Download HTML
+        uses: actions/download-artifact@v8
+        with:
+          name: docs-html
+          path: docs/_build/html/
+      - name: List markdown files outside docs/
+        id: md
+        run: echo "files=$(find . -name '*.md' -not -path './docs/*' -not -path './.git/*' | sort | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+      - name: Check links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --config lychee.toml docs/_build/html/ src/ ${{ steps.md.outputs.files }}
+          fail: true
