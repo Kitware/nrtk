@@ -90,46 +90,90 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+  # Coverage is checked here rather than by an external service (same approach
+  # as SMQTK-IQR): combine the matrix's data, gate overall, package and test
+  # coverage, gate changed lines on PRs into main, and write the reports to the
+  # job summary and an artifact.
   coverage:
     needs: pytest
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # diff-cover needs the merge base with the PR's target branch.
+          fetch-depth: 0
       - uses: ./.github/actions/setup-tox
         with:
-          python-version: "3.10"
+          # 3.10 for the tox coverage env (base_python = py310); 3.13 runs tox
+          # and diff-cover.
+          python-version: |
+            3.10
+            3.13
+      - name: Install diff-cover
+        run: python -m pip install --root-user-action=ignore -U "diff-cover>=11.0.1" -q
       - name: Download coverage data from pytest jobs
         uses: actions/download-artifact@v8
         with:
           pattern: test-results-*
           merge-multiple: true
-      - name: Combine coverage and enforce threshold
-        run: tox -e coverage
-      - name: Write coverage summary
-        if: always() && hashFiles('.coverage') != ''
-        run: .tox/coverage/bin/coverage report --format=markdown --precision=2 --skip-covered >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload combined coverage report
-        if: always()
+      - name: Check coverage and write reports
+        env:
+          PR_BASE_REF: ${{ github.base_ref }}
+        run: |
+          status=0
+          # Combines .coverage.*, writes coverage.xml, enforces the overall 90%.
+          tox -e coverage || status=1
+
+          cov=.tox/coverage/bin/coverage
+          mkdir -p coverage-reports
+          cp coverage.xml coverage-reports/coverage.xml
+          "$cov" xml --include='src/nrtk/*' -o coverage-reports/package.xml
+          "$cov" xml --include='tests/*' -o coverage-reports/tests.xml
+          "$cov" html -d coverage-reports/html
+
+          "$cov" report --format=markdown --precision=2 > coverage-reports/overall.md || true
+          "$cov" report --include='src/nrtk/*' --format=markdown --precision=2 --skip-covered \
+            --fail-under=90 > coverage-reports/package.md || status=1
+          "$cov" report --include='tests/*' --format=markdown --precision=2 --skip-covered \
+            --fail-under=90 > coverage-reports/tests.md || status=1
+          # Release PRs include changes already checked on main.
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" && "$PR_BASE_REF" == "main" ]]; then
+            diff-cover coverage-reports/package.xml --compare-branch="origin/$PR_BASE_REF" \
+              --fail-under=90 --format=markdown:coverage-reports/package-diff.md || status=1
+            diff-cover coverage-reports/tests.xml --compare-branch="origin/$PR_BASE_REF" \
+              --fail-under=90 --format=markdown:coverage-reports/tests-diff.md || status=1
+          fi
+
+          {
+            echo '## Package coverage (minimum 90%)'
+            cat coverage-reports/package.md
+            echo
+            echo '## Test coverage (minimum 90%)'
+            cat coverage-reports/tests.md
+            if [[ "$GITHUB_EVENT_NAME" == "pull_request" && "$PR_BASE_REF" == "main" ]]; then
+              echo
+              echo '## Changed package lines (minimum 90%)'
+              cat coverage-reports/package-diff.md
+              echo
+              echo '## Changed test lines (minimum 90%)'
+              cat coverage-reports/tests-diff.md
+            fi
+            echo
+            echo '<details><summary>Overall coverage (minimum 90%)</summary>'
+            echo
+            cat coverage-reports/overall.md
+            echo
+            echo '</details>'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+      - name: Save coverage reports
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: coverage-report
-          path: |
-            coverage.xml
-            .coverage
-          include-hidden-files: true
+          path: coverage-reports/
           if-no-files-found: ignore
           retention-days: 7
-      - name: Codecov report submission
-        # The 90% gate is enforced by `tox -e coverage` above; Codecov is for
-        # reporting only, so an upload problem (e.g. CODECOV_TOKEN not set yet)
-        # does not fail the job.
-        uses: codecov/codecov-action@v7
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
-          files: coverage.xml
-          flags: unittests
-          disable_search: true
 
   # Doctests and doc code blocks. Kept out of the pytest matrix so they never
   # feed the coverage combine/gate (they also run --no-cov).
