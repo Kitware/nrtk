@@ -14,7 +14,7 @@ Usage:
 
 Example:
     class CustomPerturbVideo(PerturbVideo):
-        def perturb(self, frames, additional_params=None):
+        def perturb(self, frames, **kwargs):
             # Custom perturbation logic here
             pass
 
@@ -78,7 +78,7 @@ class PerturbVideo(PerturbData):
         self,
         *,
         frames: Iterator[VideoFrame],
-        **additional_params: Any,
+        **kwargs: Any,
     ) -> Generator[VideoFrame, None, None]:
         """Generate a perturbed video for the given video stimulus.
 
@@ -88,7 +88,7 @@ class PerturbVideo(PerturbData):
 
         :param frames: Iterator of VideoFrame objects containing input frame data.
 
-        :param additional_params: A dictionary containing implementation-defined input parameter-value pairs
+        :param kwargs: A dictionary containing implementation-defined input parameter-value pairs
             applicable to the entire video.
 
         Returns:
@@ -100,10 +100,10 @@ class PerturbVideo(PerturbData):
         self,
         *,
         frames: Iterator[VideoFrame],
-        **additional_params: Any,
+        **kwargs: Any,
     ) -> Generator[VideoFrame, None, None]:
         """Calls ``perturb()`` with the given input video."""
-        return self.perturb(frames=frames, **additional_params)
+        return self.perturb(frames=frames, **kwargs)
 
     def _convert_image(
         self,
