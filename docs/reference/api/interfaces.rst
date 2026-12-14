@@ -2,10 +2,10 @@
 Interfaces
 ##########
 
-The NRTK API consists of object-oriented functor interfaces for image perturbation.
-The ``PerturbImage`` interface defines the contract for applying perturbations to images,
-and the ``PerturbImageFactory`` interface defines the contract for easily varying specified
-parameters of a particular perturber.
+The NRTK API provides object-oriented functor interfaces for image and video perturbation.
+``PerturbImage`` defines how to perturb an image, and ``PerturbVideo`` defines how to perturb
+a stream of ``VideoFrame`` objects. The ``PerturbImageFactory`` interface defines the contract for
+varying specified parameters of a particular perturber.
 
 These interfaces are based on the plugin and configuration features provided by
 `SMQTK-Core <https://github.com/Kitware/SMQTK-Core>`_, to allow convenient hooks into implementation, discoverability,
@@ -28,6 +28,21 @@ PerturbImage
 .. autoclass:: nrtk.interfaces.PerturbImage
    :members:
    :special-members:
+
+------------------
+Video Perturbation
+------------------
+
+PerturbVideo
+------------
+.. autoclass:: nrtk.interfaces.PerturbVideo
+   :members:
+   :special-members:
+
+VideoFrame
+----------
+.. autoclass:: nrtk.interfaces.VideoFrame
+   :members:
 
 --------------------
 Perturbation Factory

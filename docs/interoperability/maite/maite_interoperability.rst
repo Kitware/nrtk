@@ -10,9 +10,9 @@ Why Interoperability Matters
 Many robustness testing workflows benefit from using NRTK alongside other
 `JATIC <https://cdao.pages.jatic.net/public/>`_ tools like
 `Modular AI Trustworthy Engineering (MAITE) <https://github.com/mit-ll-ai-technology/maite>`_. While NRTK focuses on
-realistic image perturbations, MAITE provides a standardized interface for evaluating model performance across a set of
-test conditions. Using these tools together enables modular, reproducible assessments of AI robustness under
-sensor-driven variation.
+realistic image and video perturbations, MAITE provides a standardized interface for evaluating model performance
+across a set of test conditions. Using these tools together enables modular, reproducible assessments of AI robustness
+under sensor-driven variation.
 
 To integrate NRTK with MAITE, start here to incorporate NRTK perturbations into
 MAITE workflows using MAITE-compliant augmentation, dataset, and metadata wrappers.
@@ -30,4 +30,5 @@ For tutorials utilizing these adapters to evaluate model robustness against key 
    :recursive:
 
    ~nrtk.interop.MAITEImageClassificationAugmentation
+   ~nrtk.interop.MAITEMultiobjectTrackingAugmentation
    ~nrtk.interop.MAITEObjectDetectionAugmentation
