@@ -23,10 +23,11 @@ Shared Test Cases:
         - ``__call__`` and ``perturb`` yield equivalent frames
     Input Ownership and Dtype
         - Input data is unchanged, output data is independent, and dtype is preserved
+    Identity
+        - A no-op preserves pixels, timestamps, boxes, and metadata.
 
-``NoOpVideoPerturberTestsMixin`` adds identity tests for implementations that
-support a no-op configuration. Subclasses must also define
-``make_noop_perturber()``. Other implementations need not provide a no-op.
+Subclasses with a no-op configuration must define ``make_noop_perturber()``.
+Subclasses without a no-op configuration must set ``skip_no_op_test = True``.
 
 This module also provides ``ImageConversionTestsMixin``, a mixin class that
 defines shared image conversion tests for PerturbVideo implementations.
@@ -75,6 +76,7 @@ class PerturbVideoTestsMixin:
     """Mixin providing shared tests for PerturbVideo implementations."""
 
     impl_class: ClassVar[type[PerturbVideo]]
+    skip_no_op_test: ClassVar[bool] = False
 
     def make_perturber(self) -> PerturbVideo:
         """Return a ready-to-use instance of ``impl_class``."""
@@ -82,6 +84,10 @@ class PerturbVideoTestsMixin:
 
     def make_frames(self) -> list[VideoFrame]:
         """Return at least two fresh, valid frames with matching shape and dtype."""
+        raise NotImplementedError
+
+    def make_noop_perturber(self) -> PerturbVideo:
+        """Return an instance configured to leave pixels and annotations unchanged."""
         raise NotImplementedError
 
     # ========================== Plugin Discovery ==========================
@@ -245,16 +251,11 @@ class PerturbVideoTestsMixin:
         ]
         assert list(perturber_assertions(perturb=self.make_perturber(), frames=iter(frames)))
 
-
-class NoOpVideoPerturberTestsMixin(PerturbVideoTestsMixin):
-    """Shared identity tests for video perturbers with a no-op configuration."""
-
-    def make_noop_perturber(self) -> PerturbVideo:
-        """Return an instance configured to leave pixels and annotations unchanged."""
-        raise NotImplementedError
-
     def test_identity_operation(self) -> None:
         """No-op output preserves pixels, timestamps, and boxes."""
+        if self.skip_no_op_test:
+            pytest.skip()
+
         frames = self.make_frames()
         for frame in frames:
             frame.boxes = [(AxisAlignedBoundingBox(min_vertex=(1, 1), max_vertex=(5, 5)), {"score": 1.0})]

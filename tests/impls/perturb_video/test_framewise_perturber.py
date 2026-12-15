@@ -17,7 +17,7 @@ from nrtk.impls.perturb_video import FramewisePerturber
 from nrtk.interfaces import PerturbImage, VideoFrame
 from tests.fakes import FakeImagePerturber
 from tests.impls import INPUT_DRONE_VIDEO_FILE_PATH as INPUT_VIDEO_FILE_PATH
-from tests.impls.perturb_video.perturber_tests_mixin import NoOpVideoPerturberTestsMixin
+from tests.impls.perturb_video.perturber_tests_mixin import PerturbVideoTestsMixin
 from tests.impls.perturb_video.test_perturber_utils import FrameRepeater, perturber_assertions
 from tests.utils.video_io import read_video
 
@@ -37,7 +37,7 @@ m_dummy.side_effect = _perturb
 
 
 @pytest.mark.core
-class TestFramewisePerturber(NoOpVideoPerturberTestsMixin):
+class TestFramewisePerturber(PerturbVideoTestsMixin):
     impl_class = FramewisePerturber
 
     @override

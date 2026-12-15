@@ -87,6 +87,7 @@ class TestMISBST1909BurnInPerturber(
     expected_conversion = (0, 0, 1)
     keeps_rgb = True
     impl_class: ClassVar[type[PerturbVideo]] = MISBST1909BurnInPerturber
+    skip_no_op_test = True
 
     @override
     def make_perturber(self, **kwargs: Any) -> MISBST1909BurnInPerturber:

@@ -46,6 +46,7 @@ class TestTurbulenceVideoPerturber(
     expected_conversion = (0.0, 0.5, 1.0)
     keeps_rgb = False
     impl_class: ClassVar[type[PerturbVideo]] = TurbulenceVideoPerturber
+    skip_no_op_test = True
 
     @override
     def make_perturber(self, **kwargs: Any) -> TurbulenceVideoPerturber:

@@ -20,7 +20,7 @@ from nrtk.impls.perturb_video.optical import JitterVideoPerturber
 from nrtk.impls.perturb_video.optical._jitter.los_motion import LOSMotionModel
 from nrtk.interfaces import VideoFrame
 from tests.impls import INPUT_DRONE_VIDEO_FILE_PATH
-from tests.impls.perturb_video.perturber_tests_mixin import NoOpVideoPerturberTestsMixin
+from tests.impls.perturb_video.perturber_tests_mixin import PerturbVideoTestsMixin
 from tests.impls.perturb_video.test_perturber_utils import FrameRepeater
 from tests.utils.video_io import read_video
 
@@ -29,7 +29,7 @@ SMALL_SIZE = 32
 
 
 @pytest.mark.scipy
-class TestJitterVideoPerturber(NoOpVideoPerturberTestsMixin):
+class TestJitterVideoPerturber(PerturbVideoTestsMixin):
     impl_class = JitterVideoPerturber
 
     @override

@@ -63,6 +63,11 @@ class TestCodecMacroblockPerturber(
         return CodecMacroblockPerturber(frame_rate=30.0)
 
     @override
+    def make_noop_perturber(self) -> CodecMacroblockPerturber:
+        """Return a codec perturber with zero quantization."""
+        return CodecMacroblockPerturber(quantizer=0)
+
+    @override
     def make_frames(self) -> list[VideoFrame]:
         """Return fresh frames for shared video interface tests."""
         return list(_make_random_frames(n=3))
