@@ -3,9 +3,13 @@ Concepts of Robustness in Computer Vision
 
 Computer vision models are highly sensitive to data distribution shifts, which can arise from either:
 
-    * Synthetic image perturbations (e.g., artificially applied noise, blur, or transformations) [1].
-    * Naturally occurring variations in real-world data, such as changes in lighting, sensor properties, or
-      environmental conditions [2].
+* Synthetic perturbations of images or video (e.g., artificially applied noise, blur, or transformations) [1].
+* Naturally occurring variations in real-world data, such as changes in lighting, sensor properties, or
+  environmental conditions [2].
+
+Robustness testing applies to both still imagery and full-motion video (FMV). For video, changes in image quality
+can affect individual predictions and the continuity of object tracks across frames. Testing should therefore
+consider both spatial effects within a frame and temporal effects across a sequence.
 
 The Challenge of Robustness Testing
 -----------------------------------
@@ -13,13 +17,13 @@ The Challenge of Robustness Testing
 The gold standard for evaluating AI model robustness is to test against diverse real-world datasets that fully cover the
 expected range of deployment conditions. However:
 
-    * Collecting exhaustive test data is prohibitively expensive and, in some cases, impossible.
-    * Many critical conditions (e.g. varying sensor properties) cannot be easily captured in real-world datasets.
-    * Standard augmentation libraries fall short. Existing image augmentation libraries, such as
-      `imgaug <https://github.com/aleju/imgaug>`_ and
-      `albumentations <https://github.com/albumentations-team/albumentations>`_, provide useful transformations like
-      rotation, scaling, and noise addition, but do not account for the physics-based, sensor-specific perturbations
-      that are crucial for evaluating how AI models perform in real-world operational conditions.
+* Collecting exhaustive test data is prohibitively expensive and, in some cases, impossible.
+* Many critical conditions (e.g. varying sensor properties) cannot be easily captured in real-world datasets.
+* Standard augmentation libraries fall short. Existing image augmentation libraries, such as
+  `imgaug <https://github.com/aleju/imgaug>`_ and
+  `albumentations <https://github.com/albumentations-team/albumentations>`_, provide useful transformations like
+  rotation, scaling, and noise addition, but do not account for the physics-based, sensor-specific perturbations
+  that are crucial for evaluating how AI models perform in real-world operational conditions.
 
 How NRTK Helps
 ^^^^^^^^^^^^^^
@@ -28,9 +32,10 @@ The Natural Robustness Toolkit (NRTK) enables principled robustness testing by *
 realistic, physics-based perturbations.
 
 This allows AI practitioners to:
-    * Simulate real-world variations that would occur due to different imaging conditions.
-    * Evaluate AI model performance under conditions that are difficult to replicate with standard data collection.
-    * Optimize sensor design for AI-based detection and classification tasks.
+
+* Simulate real-world variations that would occur due to different imaging conditions.
+* Evaluate AI model performance under conditions that are difficult to replicate with standard data collection.
+* Optimize sensor design for AI-based detection and classification tasks.
 
 Figure 1 illustrates how NRTK integrates into a typical model evaluation workflow. It highlights where NRTK’s
 physics-based test data augmentation is positioned within the broader pipeline — between training and robustness
@@ -56,26 +61,30 @@ Key Sensor-Based Perturbations
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 NRTK can simulate variations in:
-    * Focal length – Alters the effective field of view and spatial resolution.
-    * Aperture size – Impacts depth of field and light collection.
-    * Pixel pitch – Affects sensor resolution and noise characteristics.
-    * Quantum efficiency – Determines how efficiently photons are converted to electrical signals.
-    * Compression and noise effects – Models artifacts introduced by storage and transmission.
+
+* Focal length – Alters the effective field of view and spatial resolution.
+* Aperture size – Impacts depth of field and light collection.
+* Pixel pitch – Affects sensor resolution and noise characteristics.
+* Quantum efficiency – Determines how efficiently photons are converted to electrical signals.
+* Compression and noise effects – Models artifacts introduced by storage and transmission.
+* Time-varying motion and atmospheric effects – Includes jitter and turbulence across video frames.
 
 These perturbations are particularly useful in applications where AI performance depends on imaging conditions, such as
 **satellite imagery, surveillance, and autonomous systems**.
 
 
-How NRTK Works: Image Perturbation
-----------------------------------
+How NRTK Works: Image and Video Perturbation
+--------------------------------------------
 
-Image Perturbations
-^^^^^^^^^^^^^^^^^^^
+Image and Video Perturbations
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-NRTK applies controlled image perturbations to assess model robustness. These perturbations are implemented using:
-    * Pre-sensor modeling – Adjusts scene parameters before the image is captured.
-    * In-sensor effects – Simulates sensor distortions (e.g., noise, blur, quantization).
-    * Post-sensor processing – Models compression artifacts and other downstream effects.
+NRTK applies controlled image and video perturbations to assess model robustness.
+These perturbations are implemented using:
+
+* Pre-sensor modeling – Adjusts scene parameters before the image is captured.
+* In-sensor effects – Simulates sensor distortions (e.g., noise, blur, quantization).
+* Post-sensor processing – Models compression artifacts and other downstream effects.
 
 NRTK integrates with pyBSM, an open source library that rigorously models radiative transfer and imaging-sensor physics
 [3]. This allows for highly realistic
@@ -84,17 +93,40 @@ It also provides functionality through `Strategy <https://en.wikipedia.org/wiki/
 `Adapter <https://en.wikipedia.org/wiki/Adapter_pattern>`_ patterns to allow for modular integration into systems and
 applications.
 
+Temporal Effects in Full-Motion Video
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Video perturbations can affect both the content of individual frames and temporal behavior across a sequence.
+For example, camera jitter and atmospheric turbulence can evolve over time while transport-stream packet loss can
+disrupt decoded video and affect tracking continuity.
+
+The :class:`~nrtk.impls.perturb_video.FramewisePerturber` applies an image perturber to each frame, which can be useful
+for effects such as a fixed brightness change. However, applying an image perturbation independently to each frame
+does not guarantee temporal or physical consistency. Effects that require temporal context are better represented
+by video-aware perturbers, such as :class:`~nrtk.impls.perturb_video.optical.JitterVideoPerturber` or
+:class:`~nrtk.impls.perturb_video.optical.TurbulenceVideoPerturber`.
+
+See :doc:`framewise_perturber` for guidance on selecting image perturbations for FMV.
+
 Model Evaluation
 ^^^^^^^^^^^^^^^^
 
-After perturbing images, practitioners can gain insights into how robust AI models are to real-world sensor
+After perturbing images or video, practitioners can gain insights into how robust AI models are to real-world sensor
 variations via model evaluation. NRTK is interoperable with :ref:`MAITE <Interoperability>` (as well as the
 remainder of the JATIC tools!) and together these tools enable teams to develop more reliable vision based
 AI-systems by:
 
-    * Testing model performance using perturbed datasets.
-    * Comparing model outputs across different perturbation settings.
-    * Supporting classification and detection tasks in a black-box manner.
+* Testing model performance using perturbed datasets.
+* Comparing model outputs across different perturbation settings.
+* Supporting classification, detection, and multi-object tracking tasks in a black-box manner.
+
+The :doc:`turbulence video example </examples/maite/turbulence_video>` demonstrates how to evaluate multi-object
+tracking with MAITE's generic evaluation workflow using custom wrappers for the tracker and TrackEval metric.
+
+The choice of evaluation metrics depends on the task. While still-image classification and detection metrics measure
+predictions on individual images, multi-object tracking metrics such as Higher Order Tracking Accuracy (HOTA) account
+for both detection quality and the association of object identities across frames. Strong per-frame detection results
+alone do not establish tracking robustness.
 
 Interpreting Robustness Results
 -------------------------------
@@ -113,11 +145,15 @@ Understanding Perturbation Parameters
   multi-parameter sweeps can exhibit complex interactions where the effect is non-additive.
 * **Effective limits**: Some parameters reach saturation points where further increases produce negligible
   additional degradation (e.g., extreme blur, where the model has already lost any useful signal).
+* **Temporal settings**: Timing conditions such as frame rate, exposure time, or the duration of a disturbance
+  influence the effects of video perturbations. Two perturbations with similar per-frame image quality can affect
+  tracking differently if their temporal behavior differs.
 
 Reading Performance Curves
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Performance curves plot model metrics (accuracy, precision, recall, mAP) against perturbation strength:
+Performance curves plot task-appropriate model metrics (e.g., accuracy, precision, recall, mAP, or HOTA) against
+perturbation settings:
 
 * **Steep drops** indicate sensitivity to that perturbation type - a potential operational vulnerability that
   warrants investigation or mitigation.
