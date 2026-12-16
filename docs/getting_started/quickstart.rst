@@ -115,5 +115,5 @@ represent your mission environment and conditions.
    :hidden:
 
    installation
-   first_perturbation
+   /examples/first_image_perturbation
    where_to_go_next
