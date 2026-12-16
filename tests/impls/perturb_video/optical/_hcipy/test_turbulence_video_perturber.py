@@ -46,6 +46,7 @@ class TestTurbulenceVideoPerturber(
     expected_conversion = (0.0, 0.5, 1.0)
     keeps_rgb = False
     impl_class: ClassVar[type[PerturbVideo]] = TurbulenceVideoPerturber
+    skip_no_op_test = True
 
     @override
     def make_perturber(self, **kwargs: Any) -> TurbulenceVideoPerturber:
@@ -321,41 +322,6 @@ class TestTurbulenceVideoPerturber(
         for r_orig, r_rest in zip(results_orig, results_restored, strict=True):
             assert np.array_equal(r_orig.image, r_rest.image)
 
-    @pytest.mark.parametrize(
-        ("n", "channels", "dtype"),
-        [
-            (3, 3, np.uint8),
-            (2, 1, np.float32),
-            (2, 3, np.float64),
-        ],
-    )
-    def test_standard_assertions(self, n: int, channels: int, dtype: type) -> None:
-        """Run the shared video perturber assertions on several dtype / channel combos."""
-        inst = self.make_perturber(seed=42)
-        frames = self.make_frames(n=n, size=SMALL_SIZE, channels=channels, dtype=dtype)
-        for _ in perturber_assertions(perturb=inst, frames=iter(frames)):
-            pass
-
-    def test_call_matches_perturb(self) -> None:
-        """Verify inst() produces same results as inst.perturb()."""
-        inst = self.make_perturber(seed=42)
-        frames1 = self.make_frames(n=2)
-        results_perturb = list(inst.perturb(frames=iter(frames1)))
-
-        inst2 = self.make_perturber(seed=42)
-        frames2 = self.make_frames(n=2)
-        results_call = list(inst2(frames=iter(frames2)))
-
-        assert len(results_perturb) == len(results_call)
-        for r1, r2 in zip(results_perturb, results_call, strict=True):
-            assert np.array_equal(r1.image, r2.image)
-            assert r1.timestamp == r2.timestamp
-
-    def test_empty_frames(self) -> None:
-        """Empty frame iterable yields no output and does not error."""
-        inst = self.make_perturber(seed=42)
-        assert list(inst.perturb(frames=iter([]))) == []
-
     def test_boxes_shifted(self) -> None:
         """Bounding boxes are shifted and remain within image bounds."""
         box = AxisAlignedBoundingBox(min_vertex=(5, 5), max_vertex=(15, 15))
@@ -525,44 +491,6 @@ class TestTurbulenceVideoPerturber(
         assert len(results) == 3
         assert not np.array_equal(results[0].image, results[1].image)
         assert not np.array_equal(results[1].image, results[2].image)
-
-    def test_non_increasing_timestamps(self) -> None:
-        """Non-increasing timestamps should raise ValueError."""
-        frames = [
-            VideoFrame(image=np.zeros((SMALL_SIZE, SMALL_SIZE, 3), dtype=np.uint8), timestamp=1.0),
-            VideoFrame(image=np.zeros((SMALL_SIZE, SMALL_SIZE, 3), dtype=np.uint8), timestamp=0.0),
-        ]
-        inst = self.make_perturber(seed=42)
-        with pytest.raises(ValueError, match="Sequential frame timestamps are not increasing"):
-            list(inst.perturb(frames=iter(frames)))
-
-    def test_inconsistent_shapes(self) -> None:
-        """Inconsistent frame shapes should raise ValueError."""
-        frames = [
-            VideoFrame(image=np.zeros((SMALL_SIZE, SMALL_SIZE, 3), dtype=np.uint8), timestamp=0.0),
-            VideoFrame(image=np.zeros((SMALL_SIZE + 1, SMALL_SIZE, 3), dtype=np.uint8), timestamp=1.0),
-        ]
-        inst = self.make_perturber(seed=42)
-        with pytest.raises(ValueError, match="Sequential frame images do not have the same shape"):
-            list(inst.perturb(frames=iter(frames)))
-
-    def test_simultaneous_perturb_raises(self) -> None:
-        """Calling perturb() while a previous generator is still active raises."""
-        inst = self.make_perturber(seed=42)
-        frames1 = self.make_frames(n=3, size=SMALL_SIZE)
-        frames2 = self.make_frames(n=3, size=SMALL_SIZE)
-
-        gen1 = inst.perturb(frames=iter(frames1))
-        next(gen1)
-
-        with pytest.raises(RuntimeError, match=r"Cannot call perturb\(\) while previous perturb\(\) is incomplete"):
-            next(inst.perturb(frames=iter(frames2)))
-
-        for _ in gen1:
-            pass
-
-        for _ in inst.perturb(frames=iter(frames2)):
-            pass
 
     def test_compute_r0_round_trip(self) -> None:
         """compute_path_avg_cn2(r0=compute_r0(...)) recovers original cn2."""
