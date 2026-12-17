@@ -146,6 +146,21 @@ Utility functions that support perturbation operations.
 
    ~nrtk.impls.perturb_image.optical.otf.load_default_config
 
+------------------
+Video Perturbation
+------------------
+
+.. autosummary::
+   :toctree: _implementations
+   :template: custom-class-template.rst
+   :nosignatures:
+
+   ~nrtk.impls.perturb_video.CodecMacroblockPerturber
+   ~nrtk.impls.perturb_video.FramewisePerturber
+   ~nrtk.impls.perturb_video.optical.JitterVideoPerturber
+   ~nrtk.impls.perturb_video.burn_in.MISBST1909BurnInPerturber
+   ~nrtk.impls.perturb_video.optical.TurbulenceVideoPerturber
+
 ---------------------
 Perturbation Factory
 ---------------------
