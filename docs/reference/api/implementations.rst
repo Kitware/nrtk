@@ -157,15 +157,9 @@ Video Perturbation
 
    ~nrtk.impls.perturb_video.CodecMacroblockPerturber
    ~nrtk.impls.perturb_video.FramewisePerturber
+   ~nrtk.impls.perturb_video.optical.JitterVideoPerturber
    ~nrtk.impls.perturb_video.burn_in.MISBST1909BurnInPerturber
    ~nrtk.impls.perturb_video.optical.TurbulenceVideoPerturber
-
-.. seealso::
-
-   * :doc:`/examples/codec_macroblock_perturber` and :doc:`/examples/maite/transport_packet_loss`
-   * :doc:`/explanations/framewise_perturber` and :doc:`/examples/maite/framewise_video`
-   * :doc:`/examples/misb_st1909_burn_in_perturber` and :doc:`/examples/maite/misb_st1909_burn_in`
-   * :doc:`/examples/maite/turbulence_video`
 
 ---------------------
 Perturbation Factory

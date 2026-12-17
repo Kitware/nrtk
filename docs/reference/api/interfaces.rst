@@ -4,7 +4,7 @@ Interfaces
 
 The NRTK API provides object-oriented functor interfaces for image and video perturbation.
 ``PerturbImage`` defines how to perturb an image, and ``PerturbVideo`` defines how to perturb
-a stream of ``VideoFrame`` objects. The ``PerturbImageFactory`` interface defines the contract for
+a stream of ``VideoFrame`` objects. The ``PerturbFactory`` interface defines the contract for
 varying specified parameters of a particular perturber.
 
 These interfaces are based on the plugin and configuration features provided by
