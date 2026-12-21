@@ -6,7 +6,6 @@ ______________________________________________________________________
 
 <!-- :auto badges: -->
 
-[![PyPI - Python Version](https://img.shields.io/pypi/v/nrtk)](https://pypi.org/project/nrtk/)
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/nrtk)
 [![Documentation Status](https://app.readthedocs.org/projects/nrtk/badge/?version=stable)](https://nrtk.readthedocs.io/en/stable/?badge=stable)
 
