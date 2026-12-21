@@ -4,6 +4,8 @@ name: Notebooks
 # tab -> Notebooks -> Run workflow) and never required. The GPU-only
 # generative_perturbers.ipynb is not included: there are no GPU runners.
 on:
+  schedule:
+    - cron: "05 5 * * *"  # 12:05 AM EST
   workflow_dispatch:
     inputs:
       notebook:
@@ -41,6 +43,7 @@ jobs:
             "docs/examples/codec_macroblock_perturber.ipynb",
             "docs/examples/misb_st1909_burn_in_perturber.ipynb",
             "docs/examples/experimental_guard.ipynb",
+            "docs/examples/first_image_perturbation.ipynb",
             "docs/examples/maite/affine_transformations.ipynb",
             "docs/examples/maite/extreme_illumination.ipynb",
             "docs/examples/maite/visual_focus.ipynb",
