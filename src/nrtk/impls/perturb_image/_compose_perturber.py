@@ -23,7 +23,7 @@ __all__ = ["ComposePerturber"]
 
 import copy
 from collections.abc import Hashable, Iterable
-from typing import Any
+from typing import Any, Self
 
 import numpy as np
 from smqtk_core.configuration import (
@@ -31,7 +31,7 @@ from smqtk_core.configuration import (
     to_config_dict,
 )
 from smqtk_image_io.bbox import AxisAlignedBoundingBox
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from nrtk.interfaces import PerturbImage
 

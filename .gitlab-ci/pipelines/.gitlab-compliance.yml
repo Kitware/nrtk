@@ -36,7 +36,7 @@ include:
       stage: tr-compliance
       package_name: nrtk
       python_image: harbor.jatic.net:443/platform-team/base-images/python-base-image
-      python_versions: ["3.10", "3.11"]
+      python_versions: ["3.11"]
       poetry_install_options: --with main --extras "headless pybsm maite tools skimage pillow albumentations waterdroplet diffusion hcipy pyav scipy"
       toml: ./pyproject.toml
       linter_type: ruff
@@ -73,7 +73,7 @@ include:
       stage: unit-test
       prep_job: prep-job
       python_image: harbor.jatic.net:443/platform-team/base-images/python-base-image
-      python_versions: ["3.10", "3.11"]
+      python_versions: ["3.11"]
       package_name: nrtk
       poetry_install_options: --only main,tests
       dependency: required   # Only used for job name
@@ -88,7 +88,7 @@ include:
       stage: unit-test
       prep_job: prep-job
       python_image: harbor.jatic.net:443/platform-team/base-images/python-base-image
-      python_versions: ["3.10", "3.11"]
+      python_versions: ["3.11"]
       package_name: nrtk
       poetry_install_options: --only main,tests
       dependency: required   # Only used for job name
@@ -103,7 +103,7 @@ include:
       stage: unit-test
       prep_job: prep-job
       python_image: harbor.jatic.net:443/platform-team/base-images/python-base-image
-      python_versions: ["3.10", "3.11"]
+      python_versions: ["3.11"]
       package_name: nrtk
       poetry_install_options: --only main,tests --extras "headless pybsm maite tools skimage pillow albumentations waterdroplet diffusion hcipy pyav scipy"
       dependency: optional  # Only used for job name
@@ -157,3 +157,7 @@ optional-tests-with-required-deps-using-poetry:
 optional-tests-with-optional-deps-using-poetry:
   tags:
     - k8s-large-cpu
+
+# Allow python 3.10 to fail JATIC tests
+verify✅-python-versions📜:
+  allow_failure: true

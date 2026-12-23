@@ -15,7 +15,7 @@ import io
 import logging
 import types
 import warnings
-from typing import TypeVar, cast
+from typing import Self, TypeVar, cast
 
 from smqtk_core.plugfigurable import Plugfigurable as _Plugfigurable
 from smqtk_core.plugin import (
@@ -25,7 +25,7 @@ from smqtk_core.plugin import (
     filter_plugin_types,
     get_ns_entrypoints,
 )
-from typing_extensions import Self, override
+from typing_extensions import override
 
 LOG = logging.getLogger(__name__)
 

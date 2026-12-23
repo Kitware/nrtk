@@ -8,11 +8,11 @@ from __future__ import annotations
 
 from collections.abc import Generator, Iterator
 from copy import deepcopy
-from typing import Any
+from typing import Any, Self
 
 import numpy as np
 from smqtk_core.configuration import from_config_dict, to_config_dict
-from typing_extensions import Self, override
+from typing_extensions import override
 
 from nrtk.interfaces import PerturbImage, PerturbVideo, VideoFrame
 from nrtk.interfaces._perturb_video import _perturb_guard

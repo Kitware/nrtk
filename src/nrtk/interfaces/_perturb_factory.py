@@ -20,9 +20,9 @@ __all__ = ["PerturbFactory"]
 import abc
 from collections.abc import Iterator, Sequence
 from copy import deepcopy
-from typing import Any, Generic, TypeVar
+from typing import Any, Generic, Self, TypeVar
 
-from typing_extensions import Self, deprecated, override
+from typing_extensions import deprecated, override
 
 from nrtk.interfaces._perturb_data import PerturbData
 from nrtk.interfaces._plugfigurable import Plugfigurable

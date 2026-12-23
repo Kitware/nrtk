@@ -224,7 +224,7 @@ You can install using [Poetry](https://python-poetry.org/):
 
 > [!IMPORTANT]
 >
-> NRTK requires Poetry 2.2 or higher. If you're new to Poetry, review the
+> NRTK requires Poetry 2.3 or higher. If you're new to Poetry, review the
 > [installation documentation](https://nrtk.readthedocs.io/en/stable/getting_started/installation.html#installing-nrtk)
 > and select the **From source** tab first — Poetry has its own conventions for
 > virtual environments and dependency resolution that can trip up users

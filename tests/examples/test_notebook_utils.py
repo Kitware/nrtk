@@ -11,9 +11,7 @@ import tempfile
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Literal, TypedDict
-
-from typing_extensions import NotRequired
+from typing import Any, Literal, NotRequired, TypedDict
 
 _found_path = shutil.which("pyright")
 PYRIGHT_PATH = Path(_found_path) if _found_path else None

@@ -28,19 +28,19 @@ Run the core tests (no optional extras):
 
 .. prompt:: bash
 
-    tox -e py310-core
+    tox -e py311-core
 
 Run tests for a specific extra:
 
 .. prompt:: bash
 
-    tox -e py310-pybsm
+    tox -e py311-pybsm
 
 Run all test groups for one Python version:
 
 .. prompt:: bash
 
-    tox -f py310
+    tox -f py311
 
 List all available environments:
 
@@ -55,7 +55,7 @@ Run the linting, formatting and type checks:
     tox -e precommit
 
 .. tip::
-   Replace ``310`` with your Python version (``311``, ``312``, ``313``, or ``314``).
+   Replace ``311`` with your Python version (``312``, ``313``, or ``314``).
 
 The hooks are declared as bare commands with ``language: system``, so they run
 in whatever environment invoked ``pre-commit``. ``poetry run pre-commit run
@@ -81,7 +81,7 @@ Environment-to-Extras Mapping
 
 Each tox environment name follows the pattern ``py<version>-<factor>``,
 where the factor directly corresponds to one of the project's optional extras
-(e.g., ``py310-pybsm`` installs ``nrtk[pybsm]``). The special ``core``
+(e.g., ``py311-pybsm`` installs ``nrtk[pybsm]``). The special ``core``
 factor installs nrtk with no extras, and ``doctests`` installs all of them.
 Run ``tox list`` to see every available environment.
 
@@ -357,7 +357,7 @@ The default matrix is:
 
 .. code-block:: ini
 
-   py{310,311,312,313,314}-{core,opencv,albumentations,pillow,waterdroplet,skimage,diffusion,pybsm,hcipy,scipy,maite,tools,optional,doctests}
+   py{311,312,313,314}-{core,opencv,albumentations,pillow,waterdroplet,skimage,diffusion,pybsm,hcipy,pyav,scipy,maite,tools,optional,doctests}
 
 Each environment:
 
@@ -384,10 +384,10 @@ Standalone Environments
 -----------------------
 
 These are **not** included in the default ``tox`` run or factor-filtered
-runs (``tox -f py310``). They must be invoked explicitly because they serve
+runs (``tox -f py311``). They must be invoked explicitly because they serve
 specialized purposes.
 
-``py{310,...}-notebooks``
+``py{311,...}-notebooks``
    Runs ``pyright`` type checking over the example notebooks. This
    environment has its own heavily-pinned dependency set (torch, ultralytics,
    numpy, etc.) that is intentionally kept in :file:`tox.ini` rather than
@@ -397,7 +397,7 @@ specialized purposes.
 ``coverage``
    Combines per-environment ``.coverage.*`` artifact files into a single
    report, generates a Cobertura XML file, and enforces a 90% line-coverage
-   threshold (a JATIC SDP requirement). Run ``tox -f py310`` first, then
+   threshold (a JATIC SDP requirement). Run ``tox -f py311`` first, then
    ``tox -e coverage``.
 
 ``papermill``
@@ -435,7 +435,7 @@ Test Stage
 
 Defined in :file:`.gitlab-ci/.gitlab-test.yml`:
 
-1. **Parallel test matrix** — For each Python version (3.10–3.14), CI runs
+1. **Parallel test matrix** — For each Python version (3.11–3.14), CI runs
    all tox factors in parallel as separate jobs. Each job invokes
    ``tox -e py<version>-<factor>`` and uploads ``.coverage.*``
    artifacts and JUnit XML reports. Jobs are assigned to different runner
@@ -484,7 +484,7 @@ test run takes the whole machine even with ``-n0``. ``[testenv]`` lists
 
 .. prompt:: bash
 
-    NUMBA_NUM_THREADS=4 tox -e py310-waterdroplet
+    NUMBA_NUM_THREADS=4 tox -e py311-waterdroplet
 
 Every environment inherits that ``pass_env``, including the standalone ones.
 The cap is worth reaching for even below the core count: capping
@@ -545,9 +545,9 @@ Practical Tips
 - **First run is slow.** Tox creates a fresh virtualenv for every
   environment. Subsequent runs reuse cached environments and are
   significantly faster.
-- **Target what you need.** The full matrix spans 5 Python versions × 12
-  factors (60 environments). During development, use ``tox -e py310-core``
-  or ``tox -f py310`` rather than running the entire matrix.
+- **Target what you need.** The full matrix spans 4 Python versions × 15
+  factors (60 environments). During development, use ``tox -e py311-core``
+  or ``tox -f py311`` rather than running the entire matrix.
 - **Coverage files.** Each environment writes its coverage data to a
   separate file (``.coverage.<envname>``). Combine them with
   ``tox -e coverage`` before generating a report.

@@ -18,7 +18,7 @@ Supported Architectures
 
 Python library (``nrtk``)
 -------------------------
-* **Python:** CPython 3.10 – 3.14.
+* **Python:** CPython 3.11 – 3.14.
 * **Operating systems:** Linux, macOS, and Windows via WSL. (NRTK is tested on
   Unix-based systems; native Windows is not supported.)
 

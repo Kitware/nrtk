@@ -10,7 +10,7 @@
 
 precommit:
   extends: .quality-setup
-  # Overrides the shared python:3.10 image: the linting environment resolves numpy
+  # Overrides the shared python:3.11 image: the linting environment resolves numpy
   # differently below 3.12, so the type checks must run on the newer interpreter.
   image: python:3.13
   tags:
