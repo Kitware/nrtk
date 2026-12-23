@@ -22,7 +22,6 @@ __getattr__, __dir__, __all__ = guard(
                 "MISBST1909BurnInPerturber": "nrtk.impls.perturb_video.burn_in._misb_st1909_burn_in_perturber",
             },
             extras=["pillow"],
-            experimental=True,
         ),
     ],
 )

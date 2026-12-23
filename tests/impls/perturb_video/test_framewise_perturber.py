@@ -12,7 +12,6 @@ from smqtk_image_io.bbox import AxisAlignedBoundingBox
 from syrupy.assertion import SnapshotAssertion
 from typing_extensions import override
 
-import nrtk.experimental  # noqa: F401 - enable experimental features
 from nrtk.impls.perturb_video import FramewisePerturber
 from nrtk.interfaces import PerturbImage, VideoFrame
 from tests.fakes import FakeImagePerturber

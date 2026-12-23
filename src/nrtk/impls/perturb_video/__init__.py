@@ -23,12 +23,10 @@ __getattr__, __dir__, __all__ = guard(
     groups=[
         Group(
             symbols={"FramewisePerturber": "nrtk.impls.perturb_video._framewise_perturber"},
-            experimental=True,
         ),
         Group(
             symbols={"CodecMacroblockPerturber": "nrtk.impls.perturb_video._codec_macroblock_perturber"},
             extras=["pyav"],
-            experimental=True,
         ),
     ],
 )

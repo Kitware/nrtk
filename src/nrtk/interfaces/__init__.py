@@ -33,7 +33,6 @@ __getattr__, __dir__, __all__ = guard(
                 "PerturbVideo": "nrtk.interfaces._perturb_video",
                 "VideoFrame": "nrtk.interfaces._perturb_video",
             },
-            experimental=True,
         ),
     ],
 )

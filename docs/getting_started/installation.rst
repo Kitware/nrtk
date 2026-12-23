@@ -369,10 +369,6 @@ Full-Motion Video Perturbers
         - ``hcipy``, ``scipy``
         - ``HCIPy``, ``SciPy``
 
-  .. note::
-     Import ``nrtk.experimental`` before importing these perturbers.
-     See :doc:`/development/experimental` for details.
-
 Utility Perturbers
 ^^^^^^^^^^^^^^^^^^
 

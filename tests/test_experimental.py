@@ -8,6 +8,7 @@ import pytest
 
 import nrtk.experimental
 import nrtk.interfaces
+import tests._utils.guard_plugin as guarded_plugin
 from nrtk import _experimental
 
 # Matches tests/test_guard.py. `require` never resolves the name it is given -- it only
@@ -40,13 +41,12 @@ def test_opting_in_warns_once_and_access_stays_quiet() -> None:
 
 
 @pytest.mark.core
-def test_interface_gate_raises_when_disabled() -> None:
-    # Importing an experimental name from its stable location fails until experimental is enabled.
+def test_experimental_export_raises_when_disabled() -> None:
     with (
         patch("nrtk._experimental.enabled", new=False),
         pytest.raises(ImportError, match="import nrtk.experimental"),
     ):
-        nrtk.interfaces.__getattr__("PerturbVideo")
+        guarded_plugin.__getattr__("GuardedThingImpl")
 
 
 @pytest.mark.core
