@@ -1,0 +1,34 @@
+name: "setup-lfs"
+description: >-
+  Fetch the git LFS files for the current checkout, restoring them from the
+  Actions cache first. The test data is ~180 MB and the test matrix has ~80
+  jobs, so pulling it from LFS in every job would burn through the LFS
+  bandwidth quota quickly. Use with actions/checkout `lfs: false` (the default).
+inputs:
+  save-cache:
+    description: "Save the LFS objects to the cache when it was a miss. Set in one job only."
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Hash the LFS object list
+      id: lfs-id
+      shell: bash
+      run: echo "hash=$(git lfs ls-files --long | sort | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+    - name: Restore LFS objects
+      id: restore
+      uses: actions/cache/restore@v6
+      with:
+        path: .git/lfs/objects
+        key: lfs-${{ steps.lfs-id.outputs.hash }}
+    - name: Pull LFS files
+      # Only downloads objects missing from the restored cache.
+      shell: bash
+      run: git lfs pull
+    - name: Save LFS objects
+      if: inputs.save-cache == 'true' && steps.restore.outputs.cache-hit != 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: .git/lfs/objects
+        key: lfs-${{ steps.lfs-id.outputs.hash }}

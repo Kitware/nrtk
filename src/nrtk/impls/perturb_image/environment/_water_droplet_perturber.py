@@ -485,10 +485,18 @@ class WaterDropletPerturber(NumpyRandomPerturbImage):
         # by calculating the mean)
         points128 = points.astype(np.longdouble)
         d = points128 - np.mean(points128, axis=0)
-        # Use atan2 to determine the angle taking into account the correct quadrant
-        s = np.arctan2(d[:, 0], d[:, 1])
-        # Return the sorted array of points.
-        return points[np.argsort(s), :]
+
+        # Round angles to reduce sensitivity to floating-point differences.
+        angles = np.arctan2(d[:, 0], d[:, 1])
+        angle_key = np.round(angles, decimals=12)
+
+        # Break angular ties using distance from the centroid.
+        radius_sq = np.sum(d * d, axis=1)
+
+        order = np.lexsort(
+            (points128[:, 1], points128[:, 0], radius_sq, angle_key),
+        )
+        return points[order]
 
     @staticmethod
     def get_bezier_curve(
