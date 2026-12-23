@@ -3,7 +3,7 @@
 ###############################################################################
 
 .shared-setup:
-  image: python:3.10
+  image: python:3.11
   interruptible: true
   allow_failure: false
   # Retrying helps with runner failures and driver incompatibilities
@@ -32,7 +32,7 @@
     # Setup poetry
     - export PATH=${HOME}/.local/bin:${PATH}
     - pip install --root-user-action=ignore --upgrade pip -q
-    - pip install --root-user-action=ignore --user -U "poetry>=2.2" -q
+    - pip install --root-user-action=ignore --user -U "poetry>=2.3" -q
     - poetry config --local virtualenvs.in-project true
     - python --version
     - poetry -q run python --version

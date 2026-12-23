@@ -69,7 +69,7 @@ Installing nrtk
     `installation`_ and `usage`_ before proceeding.
 
     .. note::
-      nrtk requires Poetry 2.2 or higher.
+      nrtk requires Poetry 2.3 or higher.
 
     .. rubric:: About Poetry
 

@@ -6,10 +6,10 @@ __all__ = ["NRTKDatumMetadata", "_forward_md_keys"]
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, NotRequired
 
 from maite.protocols import DatumMetadata
-from typing_extensions import NotRequired, ReadOnly
+from typing_extensions import ReadOnly
 
 
 @dataclass

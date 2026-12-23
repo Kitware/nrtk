@@ -9,7 +9,7 @@ description = "Natural Robustness Toolkit (NRTK) is a platform for generating va
 license = "Apache-2.0"
 readme = "README.md"
 authors = [{name = "Kitware, Inc.", email = "nrtk@kitware.com"}]
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.15"
 classifiers = [
     'Development Status :: 5 - Production/Stable',
     'Intended Audience :: Developers',
@@ -17,7 +17,6 @@ classifiers = [
     'Operating System :: MacOS :: MacOS X',
     'Operating System :: Unix',
     'Programming Language :: Python :: 3',
-    'Programming Language :: Python :: 3.10',
     'Programming Language :: Python :: 3.11',
     'Programming Language :: Python :: 3.12',
     'Programming Language :: Python :: 3.13',
@@ -77,8 +76,7 @@ maite = [
 ]
 tools = [
     "kwcoco>=0.2.18",
-    "Pillow>=12.3.0; python_version < '3.11'",  # CVE-2026-54058
-    "Pillow>=13.0.0; python_version >= '3.11'",  # CVE-2026-112400
+    "Pillow>=13.0.0",  # CVE-2026-112400
     "click>=8.0.0",
     "fastapi>=0.110.0",
     "uvicorn>=0.29.0",
@@ -92,9 +90,8 @@ skimage = [
     "scikit-image>=0.22; python_version >= '3.12'"
 ]
 pillow = [
-  "Pillow>=12.3.0; python_version < '3.11'",  # CVE-2026-54058
-  "Pillow>=13.0.0; python_version >= '3.11'",  # CVE-2026-112400
-]  # CVE-2026-54058
+  "Pillow>=13.0.0",  # CVE-2026-112400
+]
 albumentations = ["nrtk-albumentations>=2.2.1"]
 hcipy = [
     "hcipy>=0.7.0",
@@ -110,8 +107,7 @@ diffusion = [
     "torch>=2.10.0",  # CVE-2025-3001
     "diffusers>=0.38.0",  # CVE-2026-44513
     "accelerate>=0.20.0",
-    "Pillow>=12.3.0; python_version < '3.11'",  # CVE-2026-54058
-    "Pillow>=13.0.0; python_version >= '3.11'",  # CVE-2026-112400
+    "Pillow>=13.0.0",  # CVE-2026-112400
     "transformers>=5.10.0",  # CVE-2026-9856
     "protobuf>=6.33.5",  # GHSA-8qvm-5x2c-j2w7, CVE-2026-0994
 ]
@@ -153,8 +149,7 @@ tests = [
     "pytest-xdist>=3.8.0", # allows -n auto|# to be used to run pytests in parallel
     "syrupy>=5.0.0", # required for snapshot/regression testing
     # required for custom conftest.py fixtures
-    "Pillow>=12.3.0; python_version < '3.11'",  # CVE-2026-54058
-    "Pillow>=13.0.0; python_version >= '3.11'",  # CVE-2026-112400
+    "Pillow>=13.0.0",  # CVE-2026-112400
     "responses>=0.25.0", # rquired to test FastAPI (used by entrypoint app)
     "pyyaml>=6.0", # read by the guard declaration tests and the extras pre-commit hook; only transitive otherwise
     "httpx>=0.22.0", # required by starlette.testclient.TestClient (optional dep of starlette, not installed by default)
@@ -234,8 +229,8 @@ extend-exclude = [
 line-length = 120
 indent-width = 4
 
-# Assume Python 3.10
-target-version = "py310"
+# Assume Python 3.11
+target-version = "py311"
 
 extend-include = ["*.ipynb"]
 
@@ -299,7 +294,7 @@ docstring-code-format = true
 docstring-code-line-length = "dynamic"
 
 [tool.pyright]
-pythonVersion = "3.10"
+pythonVersion = "3.11"
 reportMissingImports = "warning"
 reportDeprecated = "warning"
 typeCheckingMode = "standard"

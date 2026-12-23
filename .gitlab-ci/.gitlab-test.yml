@@ -5,7 +5,7 @@
 
 # Single source of truth for supported Python versions (matrix jobs only;
 # the per-version tox:pytest/tox:coverage jobs still enumerate by name).
-.python-versions: &python-versions ["3.10", "3.11", "3.12", "3.13"]
+.python-versions: &python-versions ["3.11", "3.12", "3.13", "3.14"]
 
 .test-setup:
   extends: .tox-setup
@@ -74,7 +74,7 @@
       - TOX_ENV: notebooks
         RUNNER_TAG: k8s-large-cpu
   script:
-    # Convert PYTHON_VERSION (3.10) to tox factor (py310) and run specific env
+    # Convert PYTHON_VERSION (3.11) to tox factor (py311) and run specific env
     - tox -e "py${PYTHON_VERSION//./}-${TOX_ENV}"
   artifacts:
     when: always
@@ -83,12 +83,6 @@
     reports:
       junit: ".junit.*.xml"
     expire_in: 1 day
-
-tox:pytest:py3.10:
-  extends: .tox:pytest
-  image: python:3.10
-  variables:
-    PYTHON_VERSION: "3.10"
 
 tox:pytest:py3.11:
   extends: .tox:pytest
@@ -149,16 +143,6 @@ tox:docs:
       - ".coverage.*"
     expire_in: 1 day
 
-tox:coverage:py3.10:
-  extends: .tox:coverage:version
-  variables:
-    PYTHON_VERSION: "3.10"
-  dependencies:
-    - tox:pytest:py3.10
-  needs:
-    - job: tox:pytest:py3.10
-      artifacts: true
-
 tox:coverage:py3.11:
   extends: .tox:coverage:version
   variables:
@@ -205,14 +189,11 @@ tox:coverage:
     - k8s-small-cpu
   coverage: '/^TOTAL\s+\d+\s+\d+\s+(\d+(?:\.\d+)?%)/'
   dependencies:
-    - tox:coverage:py3.10
     - tox:coverage:py3.11
     - tox:coverage:py3.12
     - tox:coverage:py3.13
     - tox:coverage:py3.14
   needs:
-    - job: tox:coverage:py3.10
-      artifacts: true
     - job: tox:coverage:py3.11
       artifacts: true
     - job: tox:coverage:py3.12
@@ -328,7 +309,7 @@ xaitk-notebook-tests:
     - k8s-single-gpu
   parallel:
     matrix:
-      - PYTHON_IMAGE: ["python:3.10", "python:3.11", "python:3.12", "python:3.13", "python:3.14"]
+      - PYTHON_IMAGE: ["python:3.11", "python:3.12", "python:3.13", "python:3.14"]
   image: $PYTHON_IMAGE
   before_script:
     - !reference [.test-setup, before_script]

@@ -75,7 +75,7 @@ def _identify_cv2_package_versions() -> dict[str, str]:
     for candidate in ("opencv-python", "opencv-python-headless"):
         try:
             installed[candidate] = version(candidate)
-        except PackageNotFoundError:  # noqa: PERF203 - try-except needed per-package in loop
+        except PackageNotFoundError:
             continue
     return installed
 
@@ -183,10 +183,7 @@ if __name__ == "__main__":
     )
     args = parser.parse_args()
 
-    if sys.version_info >= (3, 11):
-        import tomllib
-    else:
-        import tomli as tomllib
+    import tomllib
 
     with args.pyproject.open("rb") as f:
         pyproject: dict[str, Any] = tomllib.load(f)

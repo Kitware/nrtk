@@ -135,7 +135,7 @@ def test_declared_symbols_import_when_their_marker_is_selected(module: str, grou
         for name in group.symbols:
             try:
                 getattr(imported, name)
-            except ImportError as ex:  # noqa: PERF203 - one report per symbol, not one per group
+            except ImportError as ex:
                 unreachable.append(f"  {name}: {ex}")
 
     if unreachable:
