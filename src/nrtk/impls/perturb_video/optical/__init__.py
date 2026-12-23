@@ -25,14 +25,12 @@ __getattr__, __dir__, __all__ = guard(
                 "TurbulenceVideoPerturber": "nrtk.impls.perturb_video.optical._hcipy.turbulence_video_perturber",
             },
             extras=["hcipy", "scipy"],
-            experimental=True,
         ),
         Group(
             symbols={
                 "JitterVideoPerturber": "nrtk.impls.perturb_video.optical._jitter.jitter_video_perturber",
             },
             extras=["scipy"],
-            experimental=True,
         ),
     ],
 )

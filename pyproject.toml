@@ -52,11 +52,15 @@ nrtk-perturber = "nrtk.entrypoints:nrtk_perturber_cli"
 "nrtk.impls.perturb_image.optical" = "nrtk.impls.perturb_image.optical"
 "nrtk.impls.perturb_image.optical.otf" = "nrtk.impls.perturb_image.optical.otf"
 "nrtk.impls.perturb_factory" = "nrtk.impls.perturb_factory"
-# Experimental modules. Inert unless `nrtk.experimental` is imported: with the gate
-# closed their `__dir__` advertises nothing, so discovery never reaches a gated name.
 "nrtk.impls.perturb_video" = "nrtk.impls.perturb_video"
 "nrtk.impls.perturb_video.optical" = "nrtk.impls.perturb_video.optical"
 "nrtk.impls.perturb_video.burn_in" = "nrtk.impls.perturb_video.burn_in"
+
+# Experimental modules. Inert unless `nrtk.experimental` is imported: with the gate
+# closed their `__dir__` advertises nothing, so discovery never reaches a gated name.
+
+# (left empty for organization)
+
 # Deprecated modules
 "nrtk.impls.perturb_image_factory" = "nrtk.impls.perturb_image_factory"
 
@@ -66,6 +70,8 @@ nrtk_MAITEImageClassificationAugmentation = "nrtk.interop:MAITEImageClassificati
 [project.entry-points."maite.protocols.object_detection.Augmentation"]
 nrtk_MAITEObjectDetectionAugmentation = "nrtk.interop:MAITEObjectDetectionAugmentation"
 
+[project.entry-points."maite.protocols.multiobject_tracking.Augmentation"]
+nrtk_MAITEMultiobjectTrackingAugmentation = "nrtk.interop:MAITEMultiobjectTrackingAugmentation"
 
 [project.optional-dependencies]
 graphics = ["opencv-python>=4.8.1.78"]  # CVE-2023-4863

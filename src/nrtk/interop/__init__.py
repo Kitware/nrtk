@@ -29,16 +29,9 @@ __getattr__, __dir__, __all__ = guard(
             symbols={
                 "MAITEImageClassificationAugmentation": f"{_AUGMENTATIONS}._maite_image_classification_augmentation",
                 "MAITEObjectDetectionAugmentation": f"{_AUGMENTATIONS}._maite_object_detection_augmentation",
-            },
-            extras=["maite"],
-        ),
-        # Register this one as an entrypoint when it goes stable.
-        Group(
-            symbols={
                 "MAITEMultiobjectTrackingAugmentation": f"{_AUGMENTATIONS}._maite_multiobject_tracking_augmentation",
             },
             extras=["maite"],
-            experimental=True,
         ),
     ],
 )

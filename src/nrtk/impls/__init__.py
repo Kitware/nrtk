@@ -1,8 +1,4 @@
-"""Module for all implementations of nrtk interfaces.
-
-``perturb_video`` is deliberately absent: everything in it is experimental, and a
-parent package must not advertise more than its children are willing to expose.
-"""
+"""Module for all implementations of nrtk interfaces."""
 
 from collections.abc import Callable
 from typing import Any
@@ -19,5 +15,6 @@ __getattr__, __dir__, __all__ = guard(
         "perturb_image",
         "perturb_image_factory",  # Deprecated, but kept for compatibility
         "perturb_factory",
+        "perturb_video",
     ],
 )

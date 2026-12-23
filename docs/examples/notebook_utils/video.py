@@ -12,7 +12,6 @@ from IPython.display import HTML
 from matplotlib import animation, font_manager
 from PIL import Image, ImageDraw, ImageFont
 
-import nrtk.experimental  # noqa: F401
 from nrtk.interfaces import VideoFrame
 
 
