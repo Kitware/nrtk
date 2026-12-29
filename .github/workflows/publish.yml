@@ -9,8 +9,7 @@ on:
     tags:
       - "v[0-9]*"
 
-permissions:
-  contents: read
+permissions: {}
 
 defaults:
   run:

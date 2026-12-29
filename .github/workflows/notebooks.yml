@@ -13,8 +13,7 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: read
+permissions: {}
 
 defaults:
   run:
