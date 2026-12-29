@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # 'pip install' in workflows and pyproject.toml
+  - package-ecosystem: 'pip'
+    directory: '/.github'
+    schedule:
+      interval: 'weekly'
+
+  # All workflows in .github/workflows
+  - package-ecosystem: 'github-actions'
+    schedule:
+      interval: 'weekly'
+
+  # poetry v2
+  - package-ecosystem: 'poetry'
+    schedule:
+      interval: 'weekly'
