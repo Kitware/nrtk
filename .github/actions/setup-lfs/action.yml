@@ -18,7 +18,7 @@ runs:
       run: echo "hash=$(git lfs ls-files --long | sort | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
     - name: Restore LFS objects
       id: restore
-      uses: actions/cache/restore@v6
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .git/lfs/objects
         key: lfs-${{ steps.lfs-id.outputs.hash }}
@@ -28,7 +28,7 @@ runs:
       run: git lfs pull
     - name: Save LFS objects
       if: inputs.save-cache == 'true' && steps.restore.outputs.cache-hit != 'true'
-      uses: actions/cache/save@v6
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .git/lfs/objects
         key: lfs-${{ steps.lfs-id.outputs.hash }}
