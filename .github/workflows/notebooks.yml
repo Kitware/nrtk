@@ -78,10 +78,10 @@ jobs:
         notebook: ${{ fromJSON(needs.select.outputs.notebooks) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-lfs
+      - uses: $/.github/actions/setup-lfs
         with:
           save-cache: "true"
-      - uses: ./.github/actions/setup-tox
+      - uses: $/.github/actions/setup-tox
         with:
           python-version: "3.13"
       - name: Install ffmpeg

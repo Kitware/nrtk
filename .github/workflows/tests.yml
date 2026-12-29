@@ -37,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-lfs
+      - uses: $/.github/actions/setup-lfs
         with:
           save-cache: "true"
 
@@ -70,8 +70,8 @@ jobs:
           ]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-lfs
-      - uses: ./.github/actions/setup-tox
+      - uses: $/.github/actions/setup-lfs
+      - uses: $/.github/actions/setup-tox
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run tox
@@ -104,7 +104,7 @@ jobs:
         with:
           # diff-cover needs the merge base with the PR's target branch.
           fetch-depth: 0
-      - uses: ./.github/actions/setup-tox
+      - uses: $/.github/actions/setup-tox
         with:
           # 3.10 for the tox coverage env (base_python = py310); 3.13 runs tox
           # and diff-cover.
@@ -191,8 +191,8 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup-lfs
-      - uses: ./.github/actions/setup-tox
+      - uses: $/.github/actions/setup-lfs
+      - uses: $/.github/actions/setup-tox
         with:
           python-version: ${{ matrix.python-version }}
       - name: Run tox
