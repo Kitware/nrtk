@@ -92,7 +92,7 @@ jobs:
         id: md
         run: echo "files=$(find . -name '*.md' -not -path './docs/*' -not -path './.git/*' | sort | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
       - name: Check links
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --config lychee.toml docs/_build/html/ src/ ${{ steps.md.outputs.files }}
           fail: true
