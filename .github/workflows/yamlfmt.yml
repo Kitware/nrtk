@@ -17,18 +17,20 @@ defaults:
 jobs:
   yamlfmt:
     runs-on: ubuntu-latest
-    run: |-
-      version="0.21.0"
-      file="yamlfmt_${version}_Linux_x86_64.tar.gz"
-      wget https://github.com/google/yamlfmt/releases/download/v${version}/${file}
-      sha=1f300d9257b232bb3b541d7fb1b0e6b3c121bcbab381c86cd38cb8722be8a566
-      echo "$sha  $file" >sha.expected
-      if ! sha256sum --status -c sha.expected; then
-        echo "Bad sha for $file"
-        exit 1
-      fi
-      tar -xf $file
-      if ! ./yamlfmt -conf .yamlfmt.yml -q -lint .github/ ; then
-        echo "YAML files not formatted. Please run './yamlfmt -conf .yamlfmt.yml'"
-        exit 1
-      fi 
+    steps:
+      - name: Run yamlfmt
+        run: |-
+          version="0.21.0"
+          file="yamlfmt_${version}_Linux_x86_64.tar.gz"
+          wget https://github.com/google/yamlfmt/releases/download/v${version}/${file}
+          sha=1f300d9257b232bb3b541d7fb1b0e6b3c121bcbab381c86cd38cb8722be8a566
+          echo "$sha  $file" >sha.expected
+          if ! sha256sum --status -c sha.expected; then
+            echo "Bad sha for $file"
+            exit 1
+          fi
+          tar -xf $file
+          if ! ./yamlfmt -conf .yamlfmt.yml -q -lint .github/ ; then
+            echo "YAML files not formatted. Please run './yamlfmt -conf .yamlfmt.yml'"
+            exit 1
+          fi
